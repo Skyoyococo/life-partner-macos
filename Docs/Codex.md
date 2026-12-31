@@ -2,9 +2,15 @@
 
 [中文首页](../README.md) · [English](../README.en.md) · [按需求找功能](Features.md) · [上手图解](Start.md) · [隐私](../PRIVACY.md)
 
-把获准使用的仓库克隆到 **自己的 Mac**，或解压完整源码包。用本机 Codex 打开同时包含 `AGENTS.md`、`Package.swift`、`Scripts` 的文件夹，开始新对话。只想了解功能时，看文档即可。如果 Codex 只能访问远程环境，它可以讲解用法，但本机安装和操作需要能访问这台 Mac 的会话。
+**个人非商业自用免费。** 在自己的 Mac 上[下载源码 ZIP](https://github.com/Skyoyococo/life-partner-macos/archive/refs/heads/main.zip) 并解压，或在终端克隆[官方仓库](https://github.com/Skyoyococo/life-partner-macos)。
 
-[Codex 会按项目目录读取 AGENTS.md](https://developers.openai.com/codex/guides/agents-md/)。直接下载了单个 Markdown 文件时，需要补齐整个项目。当前版本的使用和分发范围见 [LICENSE](../LICENSE)。
+```sh
+git clone https://github.com/Skyoyococo/life-partner-macos.git
+```
+
+用本机 Codex 打开同时包含 `AGENTS.md`、`Package.swift`、`Scripts` 的项目文件夹，开始新对话。只想了解功能时，看文档即可。如果 Codex 只能访问远程环境，它可以讲解用法，但本机安装和操作需要能访问这台 Mac 的会话。
+
+[Codex 会按项目目录读取 AGENTS.md](https://developers.openai.com/codex/guides/agents-md/)。直接下载了单个 Markdown 文件时，需要补齐整个项目。要推荐给朋友，可以分享官方仓库链接。商用、组织部署或另行分发请先取得书面许可。完整条款和例外见 [LICENSE](../LICENSE)。
 
 ## 选一句发给 Codex
 

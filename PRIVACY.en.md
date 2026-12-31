@@ -1,6 +1,6 @@
 # Life Partner 4.0 privacy notes
 
-[简体中文](PRIVACY.md) · Local review of 4.0.0 · December 2026
+[简体中文](PRIVACY.md) · Local macOS builds of 4.0.0 · December 2026
 
 Life Partner requires no account. The app includes no ads, third-party analytics, remote crash reporting or developer-operated sync service. Logging, local search and on-device recognition work offline. See below for the optional network, other apps and system downloads.
 
@@ -48,4 +48,4 @@ Disable tools under Toolbox → Module Manager. Revoke system permissions in mac
 2. Delete individual records, words and saved memories in their tools. For a full data backup, quit first and copy the entire support folder, including database sidecar files. Preferences are stored separately by macOS. CSV covers the daily ledger only.
 3. To uninstall, disable login launch, remove widgets and quit. After checking backups, remove unneeded files in the support folder and the app itself. To reset **all** preferences, you may run `defaults delete local.wkbuddy.mac` after quitting. System permissions, caches, exports, external configuration and backups require separate handling.
 
-This note describes this local review build. No public data collection or support channel is active.
+**When asking a question on GitHub**, use sample data. Keep personal logs, clipboard contents, pairing QR codes, keys, unredacted diagnostics and private screenshots out of public issues.

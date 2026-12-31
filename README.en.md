@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>A desktop pet and menu bar toolbox for your Mac</strong><br>
-  Control your Mac from your phone, double-click Qing to capture text, or let her watch a download while you take a break.
+  Control your Mac from your phone, double-click Qing to capture text, or let her watch a download while you take a break.<br>
+  <sub><a href="#license">Source available · Free for personal, noncommercial use</a> · Commercial use, organizational use and redistribution require written permission.</sub>
 </p>
 
 <p align="center">
@@ -216,7 +217,9 @@ Expand a group to see what each module does. The links use the names you can sea
 
 > **Choose a preview or a regular installation.** The preview uses sample content for practice, discards trial data and settings on exit, and skips global shortcuts, Desk Guard (离席守护) and system widgets. To keep your data or use those features, follow the [regular installation guide](Docs/Codex.md#三正式新装或升级).
 
-Open an authorized copy of the source in Codex **on your Mac**. Choose the folder containing `AGENTS.md` and `Package.swift`. Start a new conversation and paste this request.
+[Download the source ZIP](https://github.com/Skyoyococo/life-partner-macos/archive/refs/heads/main.zip) and extract it, or clone the [official repository](https://github.com/Skyoyococo/life-partner-macos). You build the app locally on your Mac. Please read the [license](#license) first.
+
+In Codex **on your Mac**, open the folder containing `AGENTS.md` and `Package.swift`. Start a new conversation and paste this request.
 
 ```text
 Read AGENTS.md and follow Docs/Codex.md. Check this Mac, then build and open
@@ -260,4 +263,19 @@ Daily records stay on the Mac without additional app-level encryption. Successfu
 
 [User manual (中文)](Docs/Manual.md) · [All 44 modules (中文)](Docs/Features.md) · [Codex instructions](AGENTS.md) · [Building and verification](Docs/Release.md)
 
-**Local review only. No public license has been granted.** Original code, characters, artwork and documentation remain all rights reserved. See [LICENSE](LICENSE) and the [third-party license](Resources/Phone/LICENSE.txt).
+## License
+
+**Source available. Personal, noncommercial use of this version will always be free.** You can study, build, install and privately modify Life Partner on your Mac. You can also ask Codex to configure it or customize your desktop pet.
+
+| What you want to do | What the license allows |
+| --- | --- |
+| Log a drink at your desk, remind yourself to take a break or control your own media player | Free for personal, noncommercial use, including at work |
+| Recommend it to a friend | Share the [official repository](https://github.com/Skyoyococo/life-partner-macos) so they can download their own copy. Viewing and forking on GitHub are covered by [GitHub’s terms](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users) |
+| Charge for installation, use it for client work, integrate it into a commercial product, or use or deploy it on behalf of an organization | Get written permission first |
+| Redistribute source, builds, modified versions, documentation or pet artwork, even for free | Get written permission first, subject to legal exceptions and separate permissions |
+
+You can customize Qing in your personal copy. Do not present a modified build as official or reuse Qing and the icons in other products, asset packs or merchandise without permission.
+
+For commercial or other permission requests, [open a GitHub issue](https://github.com/Skyoyococo/life-partner-macos/issues/new) for [Skyoyococo](https://github.com/Skyoyococo). Outline the version, intended use, user count and distribution method. Issues are public. Leave out private contact details, client information and contracts. Submitting a request does not grant permission.
+
+Read the [Life Partner Personal Noncommercial Use License 1.0](LICENSE#L71) for the full terms and exceptions. Third-party components keep their own licenses, including the [MIT license for @noble/ciphers](Resources/Phone/LICENSE.txt) used by the phone remote.

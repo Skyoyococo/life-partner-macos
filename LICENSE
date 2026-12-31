@@ -1,24 +1,152 @@
-Life Partner 4.0 · 本地评审版 / Local review copy
+Life Partner 个人非商业使用许可 · 第 1.0 版
 
-© 2026 Life Partner 项目原创内容的权利人。保留所有权利。
+© 2026 Life Partner 各原创内容的相应权利人。保留未明确授予的权利。
 
-目前尚未选定公开许可证。本通知不向公众授予复制、修改、再分发或商业使用
-本项目原创代码、文档、角色、美术、图标或品牌的许可。法律另有规定或权利人
-另行授权的情形除外。文件可被阅读不代表项目已经开源。
+1. 适用范围
 
-随附的第三方组件仍按各自的许可证使用。手机遥控页面使用的
-@noble/ciphers 的版权与 MIT 许可全文位于 Resources/Phone/LICENSE.txt。
+本许可仅适用于随本许可明确发布的 Life Partner 版本中，
+许可方有权授权的原创代码、脚本、文档和配套素材。
+第三方内容、法定权利及平台授权见第 6 条。
 
-© 2026 the respective rights holders of original Life Partner material.
-All rights reserved.
+2. 个人使用
 
-No public license has been selected. This notice grants no public permission
-to copy, modify, redistribute or commercially use the original code,
-documentation, characters, artwork, icons or branding, except as permitted
-by applicable law or separate authorization. This is not an open-source
-release.
+在遵守本许可的前提下，本许可涵盖的版本供个人非商业自用永久免费。
+个人可以为此阅读、下载、复制、学习、编译、安装、运行、备份和
+私下修改本项目。可以借助 Codex 等开发工具完成上述操作。
+本许可不授予工具提供方将本项目用于其他目的的权利。
 
-Third-party components remain subject to their own licenses. See
-Resources/Phone/LICENSE.txt for the copyright and MIT license of
-@noble/ciphers used by the local phone remote. In the app bundle the same
-notice is under Contents/Resources/Phone/LICENSE.txt.
+在工作场所用自己的设备记录个人饮水、管理个人开支、
+用桌宠提醒休息或遥控自己的播放器，属于个人用途。
+判断依据是使用目的。
+仅因使用者有工作或在办公室使用，不会自动变成商业用途。
+
+3. 另行授权
+
+下列行为须先取得相应权利人的另行书面许可，除非第 6 条另有适用情形。
+
+• 代表公司、学校、团队或其他组织使用，
+  包括组织统一部署或将程序接入组织的工作流程。
+• 用于经营活动、收费服务、客户项目或商业产品，
+  包括出售、出租、付费代装、捆绑销售、广告变现或提供托管服务。
+• 向他人分发、再许可或另行发布本项目的代码、安装包、
+  改版、文档或素材，包括免费提供下载。
+  可以分享官方项目链接。
+
+申请时，请联系项目维护者 Skyoyococo，说明拟用版本、用途、
+使用人数和分发方式。提出申请或未收到回复均不构成授权。
+
+4. 角色和品牌
+
+在第 2 条允许的范围内，可以随项目使用并为自用而调整小青、其他桌宠、
+图标和配套图像。本许可不授予将这些素材作为独立素材包发布、
+制成商品、用于其他产品或作为自己品牌标识的权利。
+不得将改版冒充为官方版本或暗示官方背书。本许可不授予商标权。
+
+5. 权利声明与个人内容
+
+按本许可保留的项目副本应保留适用的版权、许可及第三方声明。
+本许可不主张用户自行创作或合法拥有的个人记录、截图内容或其他独立作品的权利。
+若输出中含有项目素材或第三方内容，相应权利仍然适用。
+
+6. 例外和第三方内容
+
+本许可不限制适用法律赋予的无需许可即可行使的权利，
+也不限制 GitHub 服务条款另行授予的站内权利，
+包括按平台规则查看和派生公开仓库（Fork）的权利。
+其他明确的独立授权按其自身范围适用。
+
+第三方组件遵循各自的许可。手机遥控所用 @noble/ciphers 按 MIT 许可提供，
+原版权及许可见 Resources/Phone/LICENSE.txt，
+应用包内见 Contents/Resources/Phone/LICENSE.txt。
+本许可不收回或缩小第三方许可授予的权利。
+
+7. 免责声明
+
+在适用法律允许的范围内，本项目按现状提供，
+权利人不作任何明示或默示保证，包括适销性、特定用途适用性和不侵权保证。
+权利人在法律允许的范围内不承担因使用或无法使用本项目引起的损失责任。
+依法不得排除的责任不受影响。
+
+
+Life Partner Personal Noncommercial Use License · Version 1.0
+
+© 2026 the respective rights holders of original Life Partner material. All
+rights not expressly granted are reserved.
+
+1. Scope
+
+This license covers original code, scripts, documentation and bundled assets
+that the licensors have the right to license in a version of Life Partner
+expressly released under these terms. Section 6 addresses third-party
+material, statutory rights and platform permissions.
+
+2. Personal use
+
+Subject to these terms, personal noncommercial use of versions covered by this
+license will remain free of charge. Individuals may read, download, copy,
+study, build, install, run, back up and privately modify the project solely
+for that purpose. They may use development tools such as Codex for those
+activities. This license gives tool providers no independent rights to use the
+project for other purposes.
+
+Using one's own device at work to log personal water intake, track personal
+spending, get break reminders from the pet or control one's own media player
+counts as personal use. Purpose matters. Simply being employed or present in
+an office does not by itself make a use commercial.
+
+3. Separate permission
+
+The following activities require prior, separate written permission from the
+applicable rights holders, subject to Section 6.
+
+• Use on behalf of a company, school, team or other organization, including
+  managed deployments and integration into organizational workflows.
+• Business use, paid services, client work or commercial products, including
+  selling, renting, paid installation, commercial bundling, advertising-based
+  monetization and hosted services.
+• Distribution, sublicensing or separate publication of the project's code,
+  binaries, modified versions, documentation or assets to others, including
+  free downloads. Sharing the official project link is allowed.
+
+To request permission, contact the maintainer Skyoyococo with the proposed
+version, use, number of users and distribution method. Neither a request nor a
+lack of response constitutes permission.
+
+4. Characters and branding
+
+Within Section 2, individuals may use and customize Qing, the other pets,
+icons and accompanying artwork as part of their personal copy of the project.
+This license does not authorize separate asset packs, merchandise, use in
+other products or use as one's own brand identifiers. Modified versions must
+not be misrepresented as official or endorsed. No trademark rights are
+granted.
+
+5. Notices and personal content
+
+Copies made under this license must retain applicable copyright, license and
+third-party notices. This license claims no rights in personal records,
+screenshot content or independent works created or lawfully owned by the user.
+Rights in any project assets or third-party material included in an output
+continue to apply.
+
+6. Exceptions and third-party material
+
+This license does not restrict rights that applicable law allows without
+permission or rights separately granted through GitHub's Terms of Service,
+including the right to view and fork a public repository on GitHub under those
+terms. Separate express permissions apply within their respective scope.
+
+Third-party components remain under their own licenses. The phone remote uses
+@noble/ciphers under the MIT License. Its copyright and license notices are in
+Resources/Phone/LICENSE.txt and in Contents/Resources/Phone/LICENSE.txt in the
+application bundle. This license does not revoke or narrow any third-party
+license grants.
+
+7. Disclaimer
+
+To the extent permitted by applicable law, the project is provided as is. The
+rights holders disclaim express and implied warranties, including
+merchantability, fitness for a particular purpose and noninfringement. To the
+extent permitted by law, they are not liable for losses arising from use of or
+inability to use the project. Liability that cannot legally be excluded is
+unaffected.

@@ -4,6 +4,8 @@
 
 让本机 Codex 帮你试用、正式新装或配置时，从[配置指南](Codex.md)开始。下面记录打包和维护流程。
 
+本仓库提供可在个人 Mac 上构建的源码。构建产生的安装包、更新脚本和角色包可供本人非商业自用。另行分发，包括免费转发安装包，需先取得书面许可。具体范围和例外见[个人非商业使用许可](../LICENSE)。
+
 ## Local review build
 
 On a Mac with the Apple toolchain and SDK installed, run `./Scripts/release.sh` from the project directory. A fresh build of the curated source set produces an isolated preview and a separate archive under `dist/`. Open `Life Partner 预览.app` for the temporary session. The regular installer is for a later local upgrade. The script does not upload, sign into a service, notarize, install the app into a live folder or terminate an existing session.
@@ -82,6 +84,6 @@ export LIFEPARTNER_OUTPUT="$PWD/.build/local-candidate"
 
 默认只做本机临时签名。`release.sh` 主动清除自定义签名环境变量，不向 Apple 提交任何内容。本次没有经过 Developer ID 公证。在其他 Mac 上，系统可能拒绝打开，WidgetKit 也可能不加载扩展。不要关闭系统安全保护。
 
-未来若决定对外发行，应先确认授权、核实素材与第三方声明，检查扩展的沙盒和文件权限、开发者证书与分发配置。仅单独执行 `build.sh` 且显式设置 `LIFEPARTNER_SIGN_IDENTITY` 时，脚本才尝试使用指定身份、强化运行时和安全时间戳。时间戳请求可能联网。公开发行还需单独完成 [Apple 的签名与公证步骤](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) 与独立设备验证。
+如需对外分发应用安装包，应先取得相应授权、核实素材与第三方声明，检查扩展的沙盒和文件权限、开发者证书与分发配置。仅单独执行 `build.sh` 且显式设置 `LIFEPARTNER_SIGN_IDENTITY` 时，脚本才尝试使用指定身份、强化运行时和安全时间戳。时间戳请求可能联网。公开发行还需单独完成 [Apple 的签名与公证步骤](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) 与独立设备验证。
 
-本地准备了[手动验证配置](../.github/workflows/verify.yml)，配置仅使用 [workflow_dispatch](https://docs.github.com/en/actions/using-workflows/manually-running-a-workflow)，读取权限，使用[官方运行环境列表](https://github.com/actions/runner-images)中的 `xcode-27` 标签和 [checkout](https://github.com/actions/checkout)。不会由 push 或定时任务触发，没有上传产物、打标签或发布步骤。`./Scripts/release.sh --ci` 可在本地复核对应路径，它跳过需要桌面会话的预览启动、练习和小组件渲染。尚未在托管环境执行。
+仓库提供[手动验证配置](../.github/workflows/verify.yml)，配置仅使用 [workflow_dispatch](https://docs.github.com/en/actions/using-workflows/manually-running-a-workflow)，读取权限，使用[官方运行环境列表](https://github.com/actions/runner-images)中的 `xcode-27` 标签和 [checkout](https://github.com/actions/checkout)。不会由 push 或定时任务触发，没有上传产物、打标签或发布步骤。`./Scripts/release.sh --ci` 可在本地复核对应路径，它跳过需要桌面会话的预览启动、练习和小组件渲染。尚未在托管环境执行。

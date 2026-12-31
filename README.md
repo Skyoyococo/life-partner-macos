@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>陪你上班的 Mac 桌宠和菜单栏工具箱</strong><br>
-  让手机变成 Mac 遥控器，双击小青截图翻译，去接水时让它帮你盯着下载进度。
+  让手机变成 Mac 遥控器，双击小青截图翻译，去接水时让它帮你盯着下载进度。<br>
+  <sub><a href="#使用许可">源码可见 · 个人非商业自用永久免费</a> · 商用、组织部署和另行分发需书面许可</sub>
 </p>
 
 <p align="center">
@@ -216,7 +217,9 @@
 
 > **先选试用还是日常使用。** 临时预览有样例可练习，退出会清空试记和设置，无法使用全局快捷键、离席守护或系统小组件。要保留数据或使用这些功能，请看[正式安装与升级](Docs/Codex.md#三正式新装或升级)。
 
-拿到获准使用的源码后，用本机 Codex 打开含 `AGENTS.md` 和 `Package.swift` 的文件夹，新建对话，复制这段话。
+[下载源码 ZIP](https://github.com/Skyoyococo/life-partner-macos/archive/refs/heads/main.zip) 并解压，或用 Git 克隆[官方仓库](https://github.com/Skyoyococo/life-partner-macos)。仓库提供源码，应用在你的 Mac 上构建。请先阅读[使用许可](#使用许可)。
+
+用本机 Codex 打开含 `AGENTS.md` 和 `Package.swift` 的文件夹，新建对话，复制这段话。
 
 ```text
 请读 AGENTS.md，按 Docs/Codex.md 检查我的 Mac，构建并打开独立预览。
@@ -259,4 +262,19 @@
 
 [日常手册](Docs/Manual.md) · [功能索引](Docs/Features.md) · [给 Codex 的指引](AGENTS.md) · [构建、验证与回滚](Docs/Release.md)
 
-**当前为本地评审版本，尚未授予公开许可。** 原创代码、角色、美术和文档保留所有权利，详见 [LICENSE](LICENSE)。随附第三方组件保留[原许可](Resources/Phone/LICENSE.txt)。
+## 使用许可
+
+**源码可见，个人非商业自用永久免费。** 你可以在自己的 Mac 上学习、编译、安装和私下修改 Life Partner，也可以让 Codex 帮忙配置，换一个自己喜欢的桌宠。
+
+| 如果你想… | 可以怎么做 |
+| --- | --- |
+| 在工位上记一杯水、提醒自己休息，或用手机遥控自己的播放器 | 属于个人非商业用途，可以免费使用 |
+| 推荐给朋友 | 分享[官方仓库链接](https://github.com/Skyoyococo/life-partner-macos)，让朋友自行下载。GitHub 站内查看和 Fork 依[平台条款](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#5-license-grant-to-other-users)执行 |
+| 收费代装、用于客户项目、集成到商业产品，或代表公司、学校等组织使用和部署 | 请先取得书面许可 |
+| 另行分享源码、安装包、改版、文档或桌宠素材，即使免费 | 除法定例外和已有独立授权外，请先取得书面许可 |
+
+可以在个人副本里定制小青。**请勿冒充官方版本**，也请勿未经授权将小青和图标用于其他产品、独立素材包或商品。
+
+如需商用或其他授权，可[新建 GitHub Issue](https://github.com/Skyoyococo/life-partner-macos/issues/new) 联系 [Skyoyococo](https://github.com/Skyoyococo)，简述拟用版本、用途、人数和分发方式。Issue 对所有人可见，请勿填写私人联系方式、客户资料或合同内容。提交申请不代表获得授权。
+
+完整条款和例外见 [Life Partner 个人非商业使用许可 1.0](LICENSE)。第三方组件保留各自许可，包括手机遥控使用的 [@noble/ciphers 的 MIT 许可](Resources/Phone/LICENSE.txt)。

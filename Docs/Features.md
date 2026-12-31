@@ -1,6 +1,6 @@
 # Life Partner 4.0 功能索引
 
-[如何让 Codex 配置](Codex.md) · [上手练习](Start.md) · [日常手册](Manual.md) · [权限和数据](../PRIVACY.md) · [首页](../README.md)
+[如何让 Codex 配置](Codex.md) · [上手练习](Start.md) · [手机遥控四页实图](../README.md#手机遥控) · [日常手册](Manual.md) · [权限和数据](../PRIVACY.md) · [首页](../README.md)
 
 **找工具**　点菜单栏小青 → 工具箱，搜操作名称。点工具下方的键盘设置快捷键。搜不到时，到「工具箱 → 模块管理」搜下表第一列，打开对应开关。模块下方可能有多个入口，也有些设置只在父工具里出现。
 

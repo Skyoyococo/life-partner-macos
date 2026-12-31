@@ -143,7 +143,7 @@ actor DeskWindows {
 }
 
 extension DeskWindows {
-    private func eligibleFrame(_ window: AXUIElement) -> CGRect? {
+    nonisolated static func frameOfElement(_ window: AXUIElement) -> CGRect? {
         AXUIElementSetMessagingTimeout(window, 0.09)
         guard let raw = TargetInput.attribute(window, kAXPositionAttribute),
             CFGetTypeID(raw) == AXValueGetTypeID(),
@@ -152,15 +152,37 @@ extension DeskWindows {
         var position = CGPoint.zero
         var size = CGSize.zero
         guard AXValueGetValue(raw as! AXValue, .cgPoint, &position),
-            AXValueGetValue(ext as! AXValue, .cgSize, &size),
+            AXValueGetValue(ext as! AXValue, .cgSize, &size)
+        else { return nil }
+        return CGRect(origin: position, size: size)
+    }
+    private func eligibleFrame(_ window: AXUIElement) -> CGRect? {
+        guard let frame = Self.frameOfElement(window),
             (TargetInput.attribute(window, kAXSubroleAttribute) as? String) == kAXStandardWindowSubrole,
             (TargetInput.attribute(window, "AXFullScreen") as? Bool) != true,
             (TargetInput.attribute(window, kAXMinimizedAttribute) as? Bool) != true
         else { return nil }
-        return CGRect(origin: position, size: size)
+        return frame
     }
 
     private func setFrame(_ frame: CGRect, on window: AXUIElement) -> Bool {
+        #if DEBUG
+            // Only the AX smoke fixture targets our own process. AppKit resolves
+            // those AX writes directly on the caller, so use the window's thread.
+            var pid: pid_t = 0
+            if AXUIElementGetPid(window, &pid) == .success, pid == getpid(), !Thread.isMainThread {
+                let local = LocalFixture(window: window)
+                return DispatchQueue.main.sync { Self.writeFrame(frame, on: local.window) }
+            }
+        #endif
+        return Self.writeFrame(frame, on: window)
+    }
+
+    #if DEBUG
+        private struct LocalFixture: @unchecked Sendable { let window: AXUIElement }
+    #endif
+
+    private nonisolated static func writeFrame(_ frame: CGRect, on window: AXUIElement) -> Bool {
         var p = frame.origin
         var s = frame.size
         guard let point = AXValueCreate(.cgPoint, &p), let size = AXValueCreate(.cgSize, &s) else { return false }

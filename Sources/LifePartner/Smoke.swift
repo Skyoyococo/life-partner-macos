@@ -34,6 +34,11 @@
             try! bitmap.representation(using: .png, properties: [:])!.write(to: file)
         }
         Task { @MainActor in
+            if ProcessInfo.processInfo.environment["LP_COMPANION"] == "1" {
+                await testCompanions(app, snapshot: snapshot)
+                NSApp.terminate(nil)
+                return
+            }
             if let guide = ProcessInfo.processInfo.environment["LP_WELCOME"], guide == "1" || guide == "macStatus"
             {
                 await testWelcome(app, snapshot: snapshot)

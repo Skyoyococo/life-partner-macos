@@ -36,6 +36,9 @@ import SwiftUI
         onClose: @escaping () -> Void = {}, @ViewBuilder content: () -> V
     ) -> DeskPanel {
         if let old = panels[id], !replace {
+            #if LIFEPARTNER_PROFILE
+                if ProcessInfo.processInfo.environment["LIFEPARTNER_COLD"] == "guideExport" { return old }
+            #endif
             if !peek { NSApp.activate() }
             old.makeKeyAndOrderFront(nil)
             return old
@@ -70,6 +73,17 @@ import SwiftUI
         panel.dismiss = onClose
         panel.delegate = self
         panels[id] = panel
+        #if LIFEPARTNER_PROFILE
+            if let mode = ProcessInfo.processInfo.environment["LIFEPARTNER_COLD"],
+                ["companion", "guideExport"].contains(mode)
+            {
+                // Profile real hosting hierarchies without taking keyboard focus.
+                panel.alphaValue = 0
+                panel.orderFront(nil)
+                panel.contentView?.layoutSubtreeIfNeeded()
+                return panel
+            }
+        #endif
         if !peek { NSApp.activate() }
         panel.makeKeyAndOrderFront(nil)
         return panel

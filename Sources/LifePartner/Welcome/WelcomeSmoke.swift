@@ -22,6 +22,12 @@
             await wait(3650)
             let view = w.windows["modules"]!.contentView!
             snapshot(view, "Catalog")
+            precondition(m.use(.light, replaceTiles: true, firstRun: true) { _ in true })
+            m.showNew()
+            await wait(450)
+            precondition(m.matches() == Set(PartnerModule.additions))
+            precondition(PartnerModule.additions.allSatisfy { !m.allows($0) })
+            snapshot(view, "NewTools")
             w.windows.close("modules")
             print("PASS standalone module manager snapshot")
             return
@@ -234,7 +240,7 @@
         w.windows.close("modules")
         await wait(420)
         precondition(modulePanel == nil && app.welcome == nil && w.windows.panels.isEmpty)
-        print("PASS 4.0 starter profiles, opt-in confirmation, preset migration, ring, mock drag, editor, cleanup")
+        print("PASS 4.1 starter profiles, opt-in confirmation, preset migration, ring, mock drag, editor, cleanup")
         await testMacStatus(app, snapshot: snapshot)
     }
 #endif

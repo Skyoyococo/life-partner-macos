@@ -139,6 +139,115 @@
                     }
                     await sampleIdle()
                     report("With pet after 12 guide cycles")
+                } else if sample == "guideExport" {
+                    // Same editor, image encoder and export path as a real 24-step tutorial.
+                    // Only locally drawn sample frames, never the user's screen.
+                    let work = app.workbench!
+                    precondition(work.root == nil && work.defaults == nil)
+                    app.modules.set(.tutorial, enabled: true)
+                    let fm = FileManager.default
+                    let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                    try! fm.createDirectory(at: root, withIntermediateDirectories: false)
+                    defer { try? fm.removeItem(at: root) }
+                    weak var owner: BriefStudio?
+                    weak var panel: DeskPanel?
+                    do {
+                        let studio = work.plus.resolve(.tutorial) as! BriefStudio
+                        owner = studio
+                        for i in 1...25 {
+                            autoreleasepool {
+                                let bitmap = ImageOps.context(2048, 1280)!
+                                bitmap.setFillColor(ImageOps.color(0xEDF5FC))
+                                bitmap.fill(CGRect(x: 0, y: 0, width: 2048, height: 1280))
+                                for row in 0..<16 {
+                                    bitmap.setFillColor(ImageOps.color(row == i % 16 ? 0x25A782 : 0x8BA9AD))
+                                    bitmap.fill(CGRect(x: 65, y: 90 + 70 * row, width: 1340 + 17 * i, height: 38))
+                                }
+                                studio.accept(bitmap.makeImage()!, source: nil)
+                                if i <= BriefExport.maxSteps {
+                                    studio.add(
+                                        PictureNote(
+                                            from: .init(x: 70, y: 210), to: .init(x: 400, y: 280),
+                                            in: .init(width: 2048, height: 1280), text: "点击示例按钮 \(i)"))
+                                }
+                            }
+                            try! await Task.sleep(for: .milliseconds(85))
+                            if [1, 8, 16, 24].contains(i) { report("Tutorial step \(i)") }
+                        }
+                        panel = studio.window
+                        precondition(
+                            panel != nil && studio.ready && studio.pages.count == 24 && studio.current == 23)
+                        print("Compressed tutorial bytes", studio.pages.reduce(0) { $0 + $1.png.count })
+                        try! autoreleasepool {
+                            let dir = try BriefExport.write(studio.pages, name: "示例", tutorial: true, to: root)
+                            let pdf = CGPDFDocument(dir.appendingPathComponent("Guide.pdf") as CFURL)
+                            precondition(pdf?.numberOfPages == 24)
+                            let contents = try fm.contentsOfDirectory(atPath: dir.path)
+                            precondition(contents.filter { $0.hasSuffix(".png") }.count == 24)
+                        }
+                        report("Tutorial after export")
+                        work.windows.close("tutorial")
+                        precondition(studio.image == nil && studio.pages.isEmpty && work.plus[.tutorial] == nil)
+                    }
+                    await sampleIdle()
+                    precondition(owner == nil && panel == nil)
+                    report("Tutorial after closing")
+                    var info = rusage_info_v4()
+                    let result = withUnsafeMutablePointer(to: &info) {
+                        $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { ptr in
+                            proc_pid_rusage(getpid(), RUSAGE_INFO_V4, ptr)
+                        }
+                    }
+                    precondition(result == 0)
+                    print(
+                        "Tutorial lifetime peak",
+                        String(format: "%.1f MiB", Double(info.ri_lifetime_max_phys_footprint) / 1_048_576))
+                    print("PASS 24-step image cap, pagination, export and editor release")
+                } else if sample == "companion" {
+                    let work = app.workbench!
+                    let catalog = PartnerModule.additions
+                    precondition(work.defaults == nil && work.board.name != .general && !work.phone.running)
+                    print(
+                        "Catalog", catalog.count, "new modules,", app.toolbox.items.count,
+                        "tool entries including", work.routines.items.count, "routines")
+                    precondition(catalog.count == 4 && app.toolbox.items.count == 86)
+                    precondition(
+                        app.toolbox.staticTools.count + work.routines.items.count == app.toolbox.items.count)
+                    precondition(app.modules.use(.full, replaceTiles: false, firstRun: true) { _ in true })
+                    report("Full preset without active pet")
+                    for round in 1...10 {
+                        for feature in catalog {
+                            let id = feature.rawValue
+                            app.modules.set(feature, enabled: true)
+                            autoreleasepool { app.toolbox.run(id) }
+                            weak let panel = work.windows[id]
+                            weak let content = panel?.contentView
+                            weak let owner: AnyObject? = work.plus[feature]
+                            precondition(panel != nil && content != nil && owner != nil, "Missing panel " + id)
+                            try! await Task.sleep(for: .milliseconds(108))
+                            if round == 1 { report("Using " + id) }
+                            if round.isMultiple(of: 2) { work.windows.close(id) }
+                            app.modules.set(feature, enabled: false)
+                            for _ in 0..<35 where panel != nil || content != nil || owner != nil {
+                                try! await Task.sleep(for: .milliseconds(40))
+                            }
+                            if panel != nil || content != nil || owner != nil {
+                                print("Retained", id, round, panel != nil, content != nil, owner != nil)
+                            }
+                            precondition(
+                                panel == nil && content == nil && owner == nil && work.plus[feature] == nil,
+                                "Retained \(id) #\(round), panel=\(panel != nil), content=\(content != nil), session=\(owner != nil)"
+                            )
+                            precondition(
+                                work.windows.panels.isEmpty && !work.phone.running && !app.clipboard.monitoring
+                                    && work.quota.idle)
+                        }
+                        try! await Task.sleep(for: .milliseconds(350))
+                        report("After closing #\(round*catalog.count)")
+                    }
+                    await sampleIdle()
+                    report("Settled after 40 panel releases")
+                    print("PASS 4 switches · 40 panel, hosting view and session releases")
                 } else if sample == "switches" {
                     app.pet.apply(PetSettings())
                     for i in 1...20 {

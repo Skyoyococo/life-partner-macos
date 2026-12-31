@@ -32,6 +32,7 @@ final class Capture: NSObject {
     var measured: (CGDirectDisplayID, CGRect) -> Void = { _, _ in }
     var captured: () -> Void = {}
     weak var memory: MemoryCenter?
+    weak var companions: Companions?
     var activity: (Bool) -> Void = { _ in }
     private(set) var editors = [ShotPanel]()
 
@@ -56,15 +57,36 @@ final class Capture: NSObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in self?.pick(tool) }
     }
 
-    private func pick(_ tool: RegionTool?) {
+    /// A one-shot consumer uses the same picker and permission path as the editor.
+    /// Cancellation restores the invoking window without accidentally opening a normal editor.
+    private var handoff: ((CGImage?, RegionSource?) -> Void)?
+    func frame(for label: String, hiding window: NSWindow?, _ consume: @escaping (CGImage?, RegionSource?) -> Void)
+    {
+        guard allowed(), !capturing, NSApp.modalWindow == nil else { return }
+        guard CGPreflightScreenCaptureAccess() else {
+            _ = CGRequestScreenCaptureAccess()
+            explain("请允许录屏后重试", "在系统设置 → 隐私与安全性 → 录屏与系统录音中允许 Life Partner。")
+            return
+        }
+        capturing = true
+        handoff = { [weak window] image, source in
+            window?.makeKeyAndOrderFront(nil)
+            consume(image, source)
+        }
+        window?.orderOut(nil)
+        activity(true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in self?.pick(nil, title: label) }
+    }
+    private func pick(_ tool: RegionTool?, title: String? = nil) {
         let hint = tool.map { $0.rawValue + "　拖动框选区域　Esc 取消" } ?? "拖动框选　空格切换窗口截图　Esc 取消"
-        picker = RegionPicker(hint: hint, ruler: tool == .ruler) { [weak self] choice in
+        picker = RegionPicker(hint: title.map { $0 + "  ·  拖动框选  ·  Esc 取消" } ?? hint, ruler: tool == .ruler) {
+            [weak self] choice in
             guard let self else { return }
             picker = nil
             switch choice {
             case .cancel: finishCapture()
             case .window:
-                if tool == nil { selectRegion(.window) } else { finishCapture() }
+                if tool == nil && handoff == nil { selectRegion(.window) } else { finishCapture() }
             case .region(let id, let rect):
                 if tool == .ruler {
                     finishCapture()
@@ -76,16 +98,22 @@ final class Capture: NSObject {
                         try await Task.sleep(for: .milliseconds(100))
                         let (source, image) = try await RegionSource.resolve(
                             id: id, rect: rect, screenshot: tool == nil)
+                        let deliver = handoff
+                        handoff = nil
                         finishCapture()
-                        if let tool {
+                        if let deliver {
+                            if image != nil { captured() }
+                            deliver(image, source)
+                        } else if let tool {
                             live.begin(tool, source: source, editor: nil)
                         } else if let image {
                             captured()
                             edit(NSBitmapImageRep(cgImage: image), source: source)
                         }
                     } catch {
+                        let custom = handoff != nil
                         finishCapture()
-                        if tool == nil && CGPreflightScreenCaptureAccess() {
+                        if tool == nil && !custom && CGPreflightScreenCaptureAccess() {
                             // Keep the system's interactive screenshot path available on unsupported configurations.
                             capturing = true
                             activity(true)
@@ -150,6 +178,9 @@ final class Capture: NSObject {
     private func finishCapture() {
         capturing = false
         activity(false)
+        let cancel = handoff
+        handoff = nil
+        cancel?(nil, nil)
     }
 
     func edit(_ image: NSBitmapImageRep, pinned: Bool = false, source: RegionSource? = nil) {
@@ -159,6 +190,9 @@ final class Capture: NSObject {
         editor.dragHandle.isHidden = !attachmentEnabled
         editor.imageTool = imageTool
         editor.memory = memory
+        editor.extraMenu = { [weak self, weak editor] menu in
+            if let editor { self?.companions?.menu(menu, editor: editor, source: source) }
+        }
         editor.regionTool = { [weak self, weak editor] tool in
             guard let self, let editor else { return }
             if let source { live.begin(tool, source: source, editor: editor) } else { beginLive(tool) }

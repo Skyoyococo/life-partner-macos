@@ -1,8 +1,10 @@
 import AVFoundation
 import BuddyCore
+import VideoToolbox
 import Vision
 
-/// One serial queue owns every capture object and Vision request. No buffers cross to the main thread.
+/// A single camera engine for gestures and opt-in phone scanning. No frame
+/// crosses the queue in gesture mode. Preview mode permits one in-flight frame.
 final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     enum Update: Sendable {
         case ready
@@ -11,12 +13,20 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     }
     private let receive: @MainActor @Sendable (Update) -> Void
     private let queue = DispatchQueue(label: "local.wkbuddy.hand-camera", qos: .userInitiated)
+    private let preview: (@MainActor @Sendable (CGImage) -> Void)?
+    private var presenting = false
     private var session: AVCaptureSession?
     private var request: VNDetectHumanHandPoseRequest?
     private var lastTime = -Double.infinity
     private var errorCount = 0
 
-    init(receive: @escaping @MainActor @Sendable (Update) -> Void) { self.receive = receive }
+    init(
+        preview: (@MainActor @Sendable (CGImage) -> Void)? = nil,
+        receive: @escaping @MainActor @Sendable (Update) -> Void
+    ) {
+        self.preview = preview
+        self.receive = receive
+    }
     private func send(_ update: Update) {
         DispatchQueue.main.async { [receive] in receive(update) }
     }
@@ -46,7 +56,9 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             return
         }
         session.addInput(input)
-        if session.canSetSessionPreset(.vga640x480) {
+        if preview != nil && session.canSetSessionPreset(.hd1280x720) {
+            session.sessionPreset = .hd1280x720
+        } else if session.canSetSessionPreset(.vga640x480) {
             session.sessionPreset = .vga640x480
         } else if session.canSetSessionPreset(.medium) {
             session.sessionPreset = .medium
@@ -64,9 +76,11 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 12)
             camera.unlockForConfiguration()
         }
-        let request = VNDetectHumanHandPoseRequest()
-        request.maximumHandCount = 2  // Ignore ambiguous frames instead of switching hands mid-swipe.
-        self.request = request
+        if preview == nil {
+            let request = VNDetectHumanHandPoseRequest()
+            request.maximumHandCount = 2
+            self.request = request
+        }
         self.session = session
         for name in [AVCaptureSession.runtimeErrorNotification, AVCaptureSession.wasInterruptedNotification] {
             NotificationCenter.default.addObserver(
@@ -77,13 +91,29 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     }
 
     @objc private func interrupted() {
-        send(.failed("摄像头连接中断，已停止遥控。"))
+        send(.failed("摄像头连接中断，已停止采集。"))
     }
 
     func captureOutput(
         _ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection
     ) {
         let time = ProcessInfo.processInfo.systemUptime
+        if let preview {
+            guard session != nil, !presenting, time - lastTime >= 0.18, let buf = buffer.imageBuffer else {
+                return
+            }
+            var frame: CGImage?
+            guard VTCreateCGImageFromCVPixelBuffer(buf, options: nil, imageOut: &frame) == noErr, let frame else {
+                return
+            }
+            lastTime = time
+            presenting = true
+            DispatchQueue.main.async { [self] in
+                preview(frame)
+                queue.async { [self] in presenting = false }
+            }
+            return
+        }
         guard time - lastTime >= 0.075, let request, let image = CMSampleBufferGetImageBuffer(buffer) else {
             return
         }

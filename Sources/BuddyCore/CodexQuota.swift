@@ -65,7 +65,7 @@ public enum CodexQuota {
             do { try writer.write(contentsOf: Data((json + "\n").utf8)) } catch { throw Issue.unavailable }
         }
         try send(
-            #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"life_partner","title":"Life Partner","version":"4.0.0"}}}"#
+            #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"life_partner","title":"Life Partner","version":"4.1.0"}}}"#
         )
         var started = false
         var bytes = Data()

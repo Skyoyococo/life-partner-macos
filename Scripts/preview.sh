@@ -9,7 +9,7 @@ output="${LIFEPARTNER_OUTPUT:-$PWD/dist/$version}"
 output="$(cd "$output" && pwd -P)"
 source_app="$output/Life Partner.app"
 name='Life Partner 预览.app'
-id=local.wkbuddy.preview4
+id=local.wkbuddy.preview41
 binary='Life Partner Preview'
 dest="$output/$name"
 read_key() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist"; }

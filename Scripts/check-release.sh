@@ -19,7 +19,7 @@ verify_bundle() {
     codesign --verify --strict --deep "$bundle"
 }
 verify_bundle "$app" local.wkbuddy.mac
-verify_bundle "$preview" local.wkbuddy.preview4
+verify_bundle "$preview" local.wkbuddy.preview41
 verify_bundle "$widget" local.wkbuddy.mac.TodayWidget
 [[ ! -e "$preview/Contents/PlugIns" && ! -e "$preview/Contents/MacOS/PartnerSignal" ]]
 for keyname in CFBundleURLTypes NSServices; do
@@ -30,6 +30,7 @@ for bundle in "$app" "$preview"; do
     cmp LICENSE "$r/LICENSE"
     cmp PRIVACY.md "$r/PRIVACY.md"
     cmp PRIVACY.en.md "$r/PRIVACY.en.md"
+    cmp Docs/Tools-4.1.md "$r/Tools-4.1.md"
     cmp Resources/Phone/LICENSE.txt "$r/Phone/LICENSE.txt"
     cmp Resources/Phone/cipher.js "$r/Phone/cipher.js"
     cmp Resources/Brand/Qing.png "$r/Qing.png"
@@ -91,7 +92,7 @@ if [[ "${1:-}" == --launch-preview ]]; then
 import subprocess, sys
 check = subprocess.run([sys.argv[1], "--verify-preview"], check=True,
                        stdout=subprocess.PIPE, timeout=30, text=True)
-if "PASS isolated 4.0 preview" not in check.stdout:
+if "PASS isolated 4.1 preview" not in check.stdout:
     sys.exit("Preview verification did not complete")
 print(check.stdout.strip())
 PY

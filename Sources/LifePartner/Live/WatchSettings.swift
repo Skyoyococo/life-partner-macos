@@ -126,23 +126,37 @@ struct WatchSettings {
 }
 
 @MainActor final class WatchNotice: CanvasView {
-    init(_ title: String, image: CGImage?, close: @escaping () -> Void) {
-        let height: CGFloat = image == nil ? 76 : 206
+    init(_ title: String, image: CGImage?, source: String? = nil, close: @escaping () -> Void) {
+        let wraps = source != nil && image == nil
+        let style = font(15, .semibold)
+        let textHeight: CGFloat =
+            wraps
+            ? max(
+                27,
+                min(
+                    175,
+                    ceil(
+                        (title as NSString).boundingRect(
+                            with: CGSize(width: 273, height: 175),
+                            options: [.usesLineFragmentOrigin, .usesFontLeading],
+                            attributes: [.font: style]
+                        ).height) + 5)) : 27
+        let height: CGFloat = image == nil ? 49 + textHeight : 206
         super.init(frame: NSRect(x: 0, y: 0, width: 305, height: height))
         let button = iconButton("xmark", "关闭提醒")
         button.actionBlock = close
         button.frame = NSRect(x: 265, y: 8, width: 30, height: 30)
         addSubview(button)
-        let heading = NSTextField(labelWithString: "帮我盯着")
+        let heading = NSTextField(labelWithString: source ?? "帮我盯着")
         heading.textColor = .accent
         heading.font = font(12, .semibold)
         heading.frame = NSRect(x: 15, y: 12, width: 220, height: 20)
-        let text = NSTextField(labelWithString: title)
-        text.lineBreakMode = .byTruncatingTail
+        let text = wraps ? NSTextField(wrappingLabelWithString: title) : NSTextField(labelWithString: title)
+        text.lineBreakMode = wraps ? .byCharWrapping : .byTruncatingTail
         text.toolTip = title
-        text.font = font(15, .semibold)
+        text.font = style
         text.textColor = .ink
-        text.frame = NSRect(x: 15, y: 37, width: 279, height: 27)
+        text.frame = NSRect(x: 15, y: 37, width: 279, height: textHeight)
         addSubview(heading)
         addSubview(text)
         if let image {

@@ -1,0 +1,171 @@
+import AppKit
+import BuddyCore
+import SwiftUI
+
+/// Only running panels or explicit background jobs own instances. The catalog and
+/// hotkey handlers retain no views, images, microphones or networking objects.
+@MainActor protocol CompanionSession: AnyObject {
+    func show()
+    func stop()
+    func suspend()
+    var activity: String? { get }
+}
+extension CompanionSession {
+    func suspend() {}
+    var activity: String? { nil }
+}
+@MainActor protocol PictureReceiver: CompanionSession {
+    func accept(_ image: CGImage, source: RegionSource?)
+}
+
+@MainActor final class Companions: NSObject {
+    unowned let work: Workbench
+    private var visibleReminder: PartnerModule?
+    private var sessions: [PartnerModule: any CompanionSession] = [:]
+    var app: AppDelegate { work.app }
+    init(_ work: Workbench) { self.work = work }
+    subscript(_ m: PartnerModule) -> (any CompanionSession)? { sessions[m] }
+    var groups: [ToolGroup] {
+        let specs: [(PartnerModule, ToolScope, String)] = [
+            (.requests, .screen, "pencil.and.list.clipboard"),
+            (.tutorial, .screen, "list.number"),
+            (.timePrice, .office, "tag"),
+            (.cameraScan, .office, "viewfinder"),
+        ]
+        let titles: [ToolScope: String] = [.screen: "截图创作", .office: "小青帮手"]
+        return ToolScope.allCases.compactMap { scope in
+            let list = specs.filter { $0.1 == scope }
+            guard !list.isEmpty else { return nil }
+            return ToolGroup(
+                scope: scope, title: titles[scope] ?? scope.rawValue,
+                items: list.map { m, _, icon in
+                    work.tool(m.rawValue, m.title, icon, m.detail) { $0.plus.open(m) }
+                })
+        }
+    }
+    private func make(_ m: PartnerModule) -> (any CompanionSession)? {
+        switch m {
+        case .requests: BriefStudio(work, tutorial: false)
+        case .tutorial: BriefStudio(work, tutorial: true)
+        case .timePrice: TimePrice(work)
+        case .cameraScan: CameraScan(work)
+        default: nil
+        }
+    }
+    @discardableResult func resolve(_ m: PartnerModule) -> (any CompanionSession)? {
+        guard app.modules.allows(m) else { return nil }
+        if sessions[m] == nil { sessions[m] = make(m) }
+        return sessions[m]
+    }
+    func open(_ m: PartnerModule) {
+        guard !app.deskGuard.active, !app.pet.capturing else { return }
+        guard let session = resolve(m) else {
+            app.modules.show(m.rawValue)
+            return
+        }
+        session.show()
+    }
+    func release(_ m: PartnerModule, _ instance: any CompanionSession) {
+        if sessions[m] === instance && instance.activity == nil { sessions[m] = nil }
+    }
+    func connect() {
+        for m in PartnerModule.additions {
+            app.modules.register(m, state: { [weak self] in self?[m]?.activity }) { [weak self] on in
+                guard let self else { return }
+                if on {
+                    resumeSaved(m)
+                } else {
+                    dismissNotice(from: m)
+                    sessions.removeValue(forKey: m)?.stop()
+                }
+            }
+        }
+        work.capture.companions = self
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [
+            NSWorkspace.willSleepNotification, NSWorkspace.sessionDidResignActiveNotification,
+            NSWorkspace.screensDidSleepNotification,
+        ] {
+            center.addObserver(self, selector: #selector(suspend), name: name, object: nil)
+        }
+    }
+    private func resumeSaved(_ m: PartnerModule) {
+        if m == .timePrice, work.defaults?.data(forKey: TimePrice.key) != nil {
+            (resolve(m) as? TimePrice)?.schedule()
+        }
+    }
+    func notify(_ text: String, from module: PartnerModule) {
+        guard app.modules.allows(module) else { return }
+        guard !app.deskGuard.active, !app.pet.capturing, !work.rest.deferMessage(text) else { return }
+        visibleReminder = module
+        let notice = WatchNotice(
+            text, image: nil, source: module.title, close: { [weak self] in self?.dismissMessage() })
+        app.pet.companion.present(notice, duration: 12)
+    }
+    func dismissNotice(from module: PartnerModule) {
+        if visibleReminder == module { dismissMessage() }
+    }
+    private func dismissMessage() {
+        app.pet?.companion.dismiss()
+        visibleReminder = nil
+    }
+    func willCapture() {
+        for key in [PartnerModule.cameraScan, .requests, .tutorial] { sessions[key]?.suspend() }
+    }
+    @objc func suspend() {
+        dismissMessage()
+        for session in Array(sessions.values) { session.suspend() }
+    }
+    func shutdown() {
+        dismissMessage()
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        for session in Array(sessions.values) { session.stop() }
+        sessions.removeAll()
+    }
+    func menu(_ menu: NSMenu, editor: ShotPanel, source: RegionSource?) {
+        let tools: [PartnerModule] = [.requests, .tutorial, .timePrice]
+        let available = tools.filter { app.modules.allows($0) }
+        if !available.isEmpty { menu.addItem(.separator()) }
+        for m in available {
+            menu.addItem(
+                CommandItem(m.title) { [weak self, weak editor] in
+                    guard let self, let editor, let image = editor.companionImage(),
+                        let receiver = resolve(m) as? PictureReceiver
+                    else { return }
+                    receiver.accept(
+                        image, source: editor.canvas.marks.contains(where: { $0.tool == .mask }) ? nil : source)
+                })
+        }
+    }
+}
+
+extension Workbench {
+    func expenseDraft(_ cents: Int) {
+        guard app.modules.allows(.quickLog) else {
+            app.modules.show("quickLog")
+            return
+        }
+        quickLog.show("现在花了" + Money.format(cents) + "元")
+    }
+}
+
+extension ImageOps {
+    static func compact(_ image: CGImage, edge: Int = 1800) -> CGImage? {
+        let size = max(image.width, image.height)
+        if size <= edge { return image }
+        return fit(image, width: max(1, image.width * edge / size), height: max(1, image.height * edge / size))
+    }
+
+    @MainActor static func chooseImage() -> CGImage? {
+        let open = NSOpenPanel()
+        open.allowedContentTypes = [.image]
+        guard open.runModal() == .OK, let url = open.url else { return nil }
+        guard let bytes = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, bytes <= 32 * 1_048_576,
+            let data = try? Data(contentsOf: url, options: .mappedIfSafe), let image = decoded(data)
+        else {
+            explain("无法读取图片", "请选择 32 MiB 以内、不超过 2400 万像素的图片。")
+            return nil
+        }
+        return image
+    }
+}

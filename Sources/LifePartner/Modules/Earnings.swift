@@ -41,7 +41,7 @@ import SwiftUI
 }
 
 private struct EarningsPanel: View {
-    let center: Earnings
+    @ObservedObject var center: Earnings
     @ShotState var profile = PaySettings()
     @ShotState var tab = 0
     @ShotState var period = ReportRange.day
@@ -120,7 +120,9 @@ private struct EarningsPanel: View {
             Text(message.isEmpty ? "金额和心愿只保存在本机。小票默认隐藏收入，修改班次会按新设置重算预估。" : message)
                 .font(.caption).foregroundStyle(Color.lpMuted).lineLimit(3)
         }.padding(17)
-            .onAppear { load() }.onChange(of: tab) { old, new in
+            .onAppear { load() }.onChange(of: center.revision) { _, _ in
+                if let fresh = try? center.load() { profile.goals = fresh.goals }
+            }.onChange(of: tab) { old, new in
                 if old == 2 && new != 2 { load() } else { refresh() }
                 message = ""
             }

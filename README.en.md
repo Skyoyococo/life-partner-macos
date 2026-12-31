@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="#phone-remote">Phone remote</a> · <a href="#see-qing-at-work">Screenshots and demos</a> · <a href="#all-44-modules">44 modules</a> · <a href="#try-it-on-your-mac">Setup</a> · <a href="Docs/Codex.md">Codex guide</a> · <a href="README.md">简体中文</a>
+  <a href="#phone-remote">Phone remote</a> · <a href="#see-qing-at-work">Screenshots and demos</a> · <a href="#all-48-modules">48 modules</a> · <a href="#try-it-on-your-mac">Setup</a> · <a href="Docs/Codex.md">Codex guide</a> · <a href="README.md">简体中文</a>
 </p>
 
 | Feature | What you can do |
@@ -24,7 +24,23 @@
 | 📊 [Mac status](Docs/Manual.md#mac-系统状态) | Inspect CPU load, memory pressure, cache and swap. Sampling stops when you close the panel. |
 | 🛠️ [Developer tools](Docs/Features.md#任务与开发) | Check Codex and Claude Code quotas, get task alerts, format JSON and look up local ports. |
 
-**44 modules and 82 built-in tool entries.** A new installation starts with 10 modules. Search 工具箱 → 模块管理 to enable individual features. Put your favorites in the menu bar, desktop widgets or Qing’s wheel.
+**48 modules and 86 tool entries, including five editable routines.** A new installation starts with 10 modules. Search 工具箱 → 模块管理 to enable individual features. Put your favorites in the menu bar, desktop widgets or Qing’s wheel.
+
+### New in 4.1
+
+Open the snake's menu and choose **··· → 4.1 新功能** to see the 4 modules added since 4.0. Upgrading keeps your previous settings and starts these additions switched off. You can also open the new section from the module manager sidebar. Click a question mark for offline help in Chinese. [Step-by-step instructions in Chinese](Docs/Tools-4.1.md)
+
+| When you want to… | Try |
+| --- | --- |
+| Explain a change to Codex | Mark several points on a screenshot, add instructions and export a review checklist. |
+| Show a teammate how to do something | Capture one step at a time, mark each click and export a guide as Markdown, HTML or PDF. |
+| Compare subscriptions | Select a monthly price to see how much work a year would cost. |
+| Bring text to your Mac | Open a picture or show the Mac camera a phone screen to read codes, prices and text locally. |
+
+<p align="center">
+  <img src="Docs/Tools50/50-requests.png" width="550" alt="Mark several changes on a screenshot"><br>
+  <sub>Shown with sample data. Click to enlarge.</sub>
+</p>
 
 ## Phone remote
 
@@ -127,7 +143,7 @@ Hold **⌥** while pressing Qing to arrange windows. After connecting build or c
 
 [Window pairs](Docs/Tools-3.2.md#小青窗口魔法) · [Task events](Docs/Tools-3.0.md#1-小青值班) · [Quota](Docs/Tools-3.2.md#ai-额度管家)
 
-## All 44 modules
+## All 48 modules
 
 Expand a group to see what each module does. The links use the names you can search for in the Chinese UI. [Preset and shortcut guide](Docs/Features.md)
 
@@ -161,7 +177,10 @@ Expand a group to see what each module does. The links use the names you can sea
 </details>
 
 <details>
-<summary><strong>Screenshots and translation · 8</strong></summary>
+<summary><strong>Screenshots and translation · 10</strong></summary>
+
+- [Numbered requests · 圈图提需求](Docs/Tools-4.1.md#圈图提需求) Mark multiple changes on a screenshot, dictate notes and export an annotated checklist for review.
+- [Step-by-step guides · 图文教程](Docs/Tools-4.1.md#图文教程) Capture one step at a time and export a guide as Markdown, HTML and PDF.
 
 - [截图与贴图](Docs/Manual.md#截图和贴图)　Capture, annotate, read text and QR codes, redact, translate or pin.
 - [截图拖出附件](Docs/Tools-3.1.md#截图拖出附件)　Drag a completed screenshot into an app as a file.
@@ -175,7 +194,9 @@ Expand a group to see what each module does. The links use the names you can sea
 </details>
 
 <details>
-<summary><strong>Life and logs · 7</strong></summary>
+<summary><strong>Life and logs · 8</strong></summary>
+
+- [Time price tags · 时间价签](Docs/Tools-4.1.md#时间价签) Convert a price to working time, add a wish or leave the purchase for tomorrow.
 
 - [生活提醒](Docs/Manual.md#喝水提醒)　Schedule hydration reminders and set a separate smoking interval goal.
 - [一句话补记](Docs/Tools-3.1.md#生活记录与提醒)　Backfill several events from a single Chinese sentence.
@@ -188,7 +209,9 @@ Expand a group to see what each module does. The links use the names you can sea
 </details>
 
 <details>
-<summary><strong>Remote control and Desk Guard · 6</strong></summary>
+<summary><strong>Remote control and Desk Guard · 7</strong></summary>
+
+- [Read a phone screen · 手机举屏识别](Docs/Tools-4.1.md#手机举屏识别) Show your phone to the Mac camera or open an image. Check extracted codes, prices and text locally.
 
 - [手机遥控](Docs/Tools-2.0.md#手机遥控)　Pair a browser to control the Mac, log expenses or exchange text.
 - [随应用换键](Docs/Tools-3.0.md#4-手机遥控随应用换键)　Switch phone controls to fit the active app.
@@ -213,7 +236,7 @@ Expand a group to see what each module does. The links use the names you can sea
 
 ## Try it on your Mac
 
-**4.0.0 · Build 24** · macOS 14+ · Swift, AppKit and SwiftUI · Tested on Apple Silicon. The UI is in Simplified Chinese. Chinese–English translation requires macOS 15 or later and Apple language packs.
+**4.1.0 · Build 25** · macOS 14+ · Swift, AppKit and SwiftUI · Tested on Apple Silicon. The UI is in Simplified Chinese. Chinese–English translation requires macOS 15 or later and Apple language packs.
 
 > **Choose a preview or a regular installation.** The preview uses sample content for practice, discards trial data and settings on exit, and skips global shortcuts, Desk Guard (离席守护) and system widgets. To keep your data or use those features, follow the [regular installation guide](Docs/Codex.md#三正式新装或升级).
 
@@ -243,9 +266,9 @@ Open **Life Partner 预览.app** at the path shown on the last line. Choose 办�
 | Preset | Modules | Good for |
 | --- | ---: | --- |
 | Light · 轻量, the default | 10 | Water, expenses, screenshots, word lookup and a file shelf |
-| Office · 办公 | 31 | Window layouts, watching downloads, subtitle history and build alerts |
-| Daily life · 生活 | 16 | Five log cards, backdated entries and end-of-day summaries |
-| Full · 全功能 | 44 | Phone control, camera gestures, mouse buttons and keeping the Mac awake during tasks |
+| Office · 办公 | 33 | Window layouts, watching downloads, subtitle history and build alerts |
+| Daily life · 生活 | 17 | Five log cards, backdated entries and end-of-day summaries |
+| Full · 全功能 | 48 | Phone control, camera gestures, mouse buttons and keeping the Mac awake during tasks |
 
 <p align="center">
   <img src="Docs/Review/WorkQuick.png" width="265" alt="Office quick actions in the menu bar">　<img src="Docs/Review/Catalog.png" width="435" alt="Module Manager with six groups, search, switches and memory usage">
@@ -255,13 +278,13 @@ To watch a progress bar in Light, enable just 屏幕助手. Camera access, phone
 
 ## What does it cost to keep running?
 
-On one Apple Silicon Mac with pet animation off, the median main process footprint across three runs of build 24 was **13.4 MiB** at cold start with just the menu bar and **30.4 MiB** with the quick panel showing system status. Five seconds after 12 cycles of opening and closing the details, it was **25.1 MiB**. Animation, screenshots and recognition tasks can use more. [Test conditions, animated pet measurements and full results](Docs/QA-4.0.md)
+Open the module manager to see the current footprint and active tasks. Image editing and exporting can temporarily increase memory use. See [how to measure it locally](Docs/Release.md) and the [4.0 baseline](Docs/QA-4.0.md).
 
 ## Where does my data go?
 
 Daily records stay on the Mac without additional app-level encryption. Successful selection and screenshot translations save **the full source and translation** to the vocabulary book, including unstarred entries. Everyday tools require no AI key. Phone control, quota checks and language downloads can use the network. [Privacy and controls](PRIVACY.en.md)
 
-[User manual (中文)](Docs/Manual.md) · [All 44 modules (中文)](Docs/Features.md) · [Codex instructions](AGENTS.md) · [Building and verification](Docs/Release.md)
+[User manual (中文)](Docs/Manual.md) · [All 48 modules (中文)](Docs/Features.md) · [Codex instructions](AGENTS.md) · [Building and verification](Docs/Release.md)
 
 ## License
 

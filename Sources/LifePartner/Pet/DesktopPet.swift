@@ -48,10 +48,11 @@ final class DesktopPet: NSObject {
     let quota = FloatingNotice()
     let delivery = FloatingNotice()
     let checkpoint = FloatingNotice()
+    let companion = FloatingNotice()
     private var water: FloatingNotice { app.reminders.notice }
     private var goal: FloatingNotice { app.smokingGoal.notice }
     private var notices: [FloatingNotice] {
-        [water, goal, watcher, assignment, quota, delivery, checkpoint, greeting]
+        [water, goal, watcher, assignment, quota, delivery, checkpoint, companion, greeting]
     }
 
     init(_ app: AppDelegate, defaults: UserDefaults?, library: URL?) {
@@ -358,7 +359,7 @@ final class DesktopPet: NSObject {
     private func arrange() {
         let attached = [
             (water, settings.water), (goal, settings.goal), (watcher, true), (assignment, true), (delivery, true),
-            (checkpoint, true), (quota, true), (greeting, true),
+            (checkpoint, true), (companion, true), (quota, true), (greeting, true),
         ]
         let stack = attached.filter { $0.0.panel != nil && $0.1 && panel != nil }
         let height = stack.reduce(CGFloat.zero) { $0 + ($1.0.body?.frame.height ?? 0) + 15 }

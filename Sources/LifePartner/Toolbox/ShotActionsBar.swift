@@ -6,6 +6,7 @@ import AppKit
     var onRegion: (RegionTool) -> Void = { _ in }
     var onMask: () -> Void = {}
     var onCancel: () -> Void = {}
+    var extraMenu: (NSMenu) -> Void = { _ in }
     var masking = false { didSet { refresh() } }
     var active: ShotAction? { didSet { refresh() } }
     var status: String? { didSet { refresh() } }
@@ -50,6 +51,7 @@ import AppKit
         for item in [RegionTool.subtitle, .scroll, .gif] {
             menu.addItem(CommandItem(item.rawValue) { [weak self] in self?.onRegion(item) })
         }
+        extraMenu(menu)
         return menu
     }
     private func add(_ action: ShotAction?, _ icon: String, _ help: String, region: RegionTool? = nil) {

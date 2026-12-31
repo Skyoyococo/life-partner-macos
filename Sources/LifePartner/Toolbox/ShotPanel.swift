@@ -322,6 +322,15 @@ final class ShotPanel: NSPanel, NSWindowDelegate {
     private var canShare: Bool { !maskingInProgress && !canvas.drawingMask }
     private var previousSize = NSSize.zero
     var didClose: () -> Void = {}
+    var extraMenu: (NSMenu) -> Void {
+        get { actions.extraMenu }
+        set { actions.extraMenu = newValue }
+    }
+    func companionImage() -> CGImage? {
+        guard canShare else { return nil }
+        endAnalysis()
+        return try? canvas.analysisImage()
+    }
     var imageTool: (ImageTool, CGImage) -> Void = { _, _ in }
     var regionTool: (RegionTool) -> Void = { _ in }
     override var canBecomeKey: Bool { true }

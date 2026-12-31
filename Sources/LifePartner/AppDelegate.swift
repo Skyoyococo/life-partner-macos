@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private var layoutDefaults: UserDefaults?
     private let layoutKey = FirstLaunch.layoutKey
     private(set) var welcome: DeskPanel?
-    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview4"
+    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview41"
     private(set) var window: NSWindow?
     private(set) var dashboard: Dashboard?
     private(set) var packs = PackList()
@@ -55,13 +55,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                     }
                 #endif
                 if preview {
-                    // A second copy for reviewing 4.0 alongside an installed app. No login item,
+                    // A second copy for reviewing 4.1 alongside an installed app. No login item,
                     // WidgetKit writes, shared defaults, production ledger or global hotkey registration.
                     ledger = try Ledger(path: ":memory:")
                     try setup(temporary: true)
                     pet.apply(PetSettings())
                     modules.use(.light, replaceTiles: true, firstRun: true)
-                    statusItem.button?.toolTip = "Life Partner 4 · 临时预览"
+                    statusItem.button?.toolTip = "Life Partner 4.1 · 临时预览"
                     showWelcome(firstRun: true)
                     if CommandLine.arguments.contains("--verify-preview") {
                         let ok =
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                             && quickLayout.visible == WorkspacePreset.light.tiles
                         if !ok { exit(1) }
                         welcome?.close()
-                        print("PASS isolated 4.0 preview, starter layout, art and private storage")
+                        print("PASS isolated 4.1 preview, starter layout, art and private storage")
                         NSApp.terminate(nil)
                     }
                     return
@@ -164,7 +164,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             self, root: petLibrary?.deletingLastPathComponent(), defaults: temporary ? nil : .standard)
         toolbox = Toolbox(
             groups: [office, workbench.portable, language.group] + workbench.additionalGroups
-                + [workbench.pocket, capture.live.group] + capture.groups + workbench.secondary + [
+                + [workbench.pocket, capture.live.group] + capture.groups + workbench.secondary
+                + workbench.plus.groups + [
                     workbench.routineGroup
                 ],
             defaults: temporary ? nil : .standard,
@@ -183,6 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         deskGuard.changed = { [weak self] active in
             self?.workbench.drawer.visibility()
             if active {
+                self?.workbench.plus.suspend()
                 self?.workbench.quickLog.voice.cancel()
                 self?.workbench.countdown.dismissNotice()
                 self?.workbench.reader.stop()
@@ -203,7 +205,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                 self?.capture.live.pauseAll()
                 self?.language.library.player.stop()
             }
-            if !active { self?.workbench.interruptions.rearm() }
+            if !active {
+                self?.workbench.interruptions.rearm()
+            }
             self?.clipboard.close()
             self?.clipboard.suspended = active || self?.workbench.routines.clipboardPaused == true
             self?.statusItem.button?.toolTip = active ? "Life Partner · 离席守护中" : "Life Partner · 快速记录"
@@ -248,12 +252,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         pet = DesktopPet(self, defaults: temporary ? nil : .standard, library: petLibrary)
         handRemote.available = { [weak self] in
             guard let self else { return false }
-            return self.modules.allows(.gestures) && !self.deskGuard.active && !self.pet.capturing
+            return self.modules.allows(.gestures) && self.workbench.plus[.cameraScan]?.activity == nil
+                && !self.deskGuard.active && !self.pet.capturing
                 && NSApp.modalWindow == nil
         }
         handRemote.feedback = { [weak self] message in self?.pet.handFeedback(message) }
         capture.activity = { [weak self] active in
             if active {
+                self?.workbench.plus.willCapture()
                 self?.workbench.quickLog.voice.cancel()
                 self?.workbench.countdown.dismissNotice()
                 self?.workbench.reader.stop()
@@ -389,7 +395,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         let panel = DeskPanel(
             contentRect: content.bounds,
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        panel.title = preview ? "Life Partner 4 · 临时预览" : "欢迎使用 Life Partner"
+        panel.title = preview ? "Life Partner 4.1 · 临时预览" : "欢迎使用 Life Partner"
         panel.titleVisibility = .hidden
         panel.appearance = NSAppearance(named: .aqua)
         panel.titlebarAppearsTransparent = true
@@ -666,11 +672,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     func options(from button: NSView) {
         let menu = NSMenu()
         if preview {
-            menu.addItem(withTitle: "4.0 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "4.1 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
         }
         menu.addItem(withTitle: "自定义快记面板…", action: #selector(customizeQuickPanel), keyEquivalent: "").target =
             self
         menu.addItem(.separator())
+        menu.addItem(CommandItem("4.1 新功能…") { [weak self] in self?.modules.showNew() })
         menu.addItem(CommandItem("模块管理与资源占用…") { [weak self] in self?.modules.show() })
         menu.addItem(CommandItem("选择预设与上手练习…") { [weak self] in self?.showWelcome() })
         if modules.allows(.pet) {

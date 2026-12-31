@@ -39,7 +39,7 @@ cp Resources/Phone/{index.html,pad.css,pad.js,cipher.js,LICENSE.txt} "$app/Conte
 cp Resources/Info.plist "$app/Contents/Info.plist"
 cp Resources/Brand/{Qing,WelcomeQing}.png "$app/Contents/Resources/"
 cp LICENSE "$app/Contents/Resources/LICENSE"
-cp PRIVACY.md PRIVACY.en.md "$app/Contents/Resources/"
+cp PRIVACY.md PRIVACY.en.md Docs/Tools-4.1.md "$app/Contents/Resources/"
 for pack in Ember LittleQing; do
     mkdir -p "$app/Contents/Resources/Pets/$pack"
     cp Resources/Pets/"$pack"/{pet.png,pet.json} "$app/Contents/Resources/Pets/$pack/"

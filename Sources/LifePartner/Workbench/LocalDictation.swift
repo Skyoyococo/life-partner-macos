@@ -146,6 +146,25 @@ private final class AudioSink: @unchecked Sendable {
 struct DictationControl: View {
     let model: QuickLog
     @ObservedObject var voice: LocalDictation
+    var body: some View {
+        VoiceHold(app: model.app, voice: voice) {
+            let prefix = model.sentence.isEmpty ? "" : model.sentence + "，"
+            voice.start { [weak owner = model] value in owner?.sentence = prefix + value }
+        }
+    }
+}
+
+struct VoiceHold: View {
+    let app: AppDelegate
+    let voice: LocalDictation
+    let start: () -> Void
+    var body: some View { VoiceButton(app: app, voice: voice, start: start) }
+}
+
+private struct VoiceButton: View {
+    let app: AppDelegate
+    @ObservedObject var voice: LocalDictation
+    let start: () -> Void
     @ShotState private var pressed = false
     var body: some View {
         if voice.authorized {
@@ -156,13 +175,12 @@ struct DictationControl: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0).onChanged { _ in
-                        guard !pressed, !voice.finishing, model.app.workbench.defaults != nil,
-                            !model.app.deskGuard.active,
-                            !model.app.pet.capturing, model.app.modules.allows(.dictation)
+                        guard !pressed, !voice.finishing, app.workbench.defaults != nil,
+                            !app.deskGuard.active,
+                            !app.pet.capturing, app.modules.allows(.dictation)
                         else { return }
                         pressed = true
-                        let prefix = model.sentence.isEmpty ? "" : model.sentence + "，"
-                        voice.start { [weak owner = model] value in owner?.sentence = prefix + value }
+                        start()
                     }.onEnded { _ in
                         pressed = false
                         voice.finish()
@@ -174,7 +192,7 @@ struct DictationControl: View {
                 }
         } else {
             Button("启用离线语音…") {
-                if model.app.workbench.defaults != nil { voice.authorize() }
+                if app.workbench.defaults != nil { voice.authorize() }
             }.help("需要麦克风和语音识别许可。授权后仍需按住才开始。")
         }
     }

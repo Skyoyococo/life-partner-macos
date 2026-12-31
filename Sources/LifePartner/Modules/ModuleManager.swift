@@ -8,6 +8,7 @@ import SwiftUI
     private let defaults: UserDefaults?
     @Published private(set) var policy: ModulePolicy
     @Published var area: ModuleArea?
+    @Published var newOnly = false
     @Published var filter = ""
     @Published var activeOnly = false
     @Published var message = ""
@@ -24,6 +25,11 @@ import SwiftUI
             defaults?.set(saved.stored, forKey: Self.key)
             defaults?.set(true, forKey: "modules.configured31")
         }
+        if let defaults, !defaults.bool(forKey: "modules.configured50") {
+            for feature in PartnerModule.additions { saved.set(feature, enabled: false) }
+            defaults.set(saved.stored, forKey: Self.key)
+            defaults.set(true, forKey: "modules.configured50")
+        }
         policy = saved
     }
     func allows(_ module: PartnerModule) -> Bool { policy.allows(module) }
@@ -31,8 +37,9 @@ import SwiftUI
     func matches(activeOnly: Set<PartnerModule>? = nil) -> Set<PartnerModule> {
         let key = filter.trimmingCharacters(in: .whitespacesAndNewlines)
         let all = Set(PartnerModule.allCases)
+        let available = newOnly ? Set(PartnerModule.additions).intersection(activeOnly ?? all) : activeOnly ?? all
         if key.isEmpty {
-            let available = activeOnly ?? all
+            if newOnly { return available }
             return area.map { available.intersection($0.modules) } ?? available
         }
         var hit = all.filter {
@@ -52,7 +59,7 @@ import SwiftUI
         var family = hit.union(hit.compactMap(\.parent)).union(
             all.filter { child in child.parent.map { hit.contains($0) } ?? false })
         if family.contains(.dropWheel) { family.formUnion([.wheel, .pet, .pocket]) }
-        return family.intersection(activeOnly ?? all)
+        return family.intersection(available)
     }
     func register(
         _ module: PartnerModule, state: @escaping () -> String? = { nil }, change: @escaping (Bool) -> Void
@@ -65,6 +72,7 @@ import SwiftUI
         guard !app.deskGuard.active else { return }
         app.popover?.performClose(nil)
         activeOnly = false
+        newOnly = false
         area = nil
         let owner =
             id == "rememberClip" && !allows(.clipboard)
@@ -72,6 +80,28 @@ import SwiftUI
         filter = owner?.title ?? ""
         message = owner.map { "「" + $0.title + "」已停用，可以在这里重新开启。" } ?? ""
         work.windows.present("modules", "Life Partner · 模块管理", 770, 614) { ModulePanel(manager: self) }
+    }
+    func showNew() {
+        show()
+        newOnly = true
+    }
+    func dependencies(_ m: PartnerModule) {
+        var next = policy
+        var names = [String]()
+        next.set(m, enabled: true)
+        while let parent = next.requiredBy(m) {
+            var root = parent
+            while let ancestor = next.requiredBy(root) { root = ancestor }
+            next.set(root, enabled: true)
+            names.append(root.title)
+        }
+        guard canChange else { return }
+        let dialog = NSAlert()
+        dialog.messageText = "一起启用「" + m.title + "」和所需模块？"
+        dialog.informativeText = names.joined(separator: "、") + "。保留已有设置。"
+        dialog.addButton(withTitle: "取消")
+        dialog.addButton(withTitle: "启用")
+        if dialog.runModal() == .alertSecondButtonReturn, canChange { change(to: next) }
     }
     func connect() {
         app.toolbox.disabled = { [weak self] in self?.show($0) }
@@ -94,6 +124,12 @@ import SwiftUI
     }
     private func warning(_ module: PartnerModule) -> String? {
         let captures = app.capture.live
+        if module.introduced != nil, let state = work.plus[module]?.activity {
+            switch module {
+            case .timePrice: return state + "。将停止识别和提醒，保留已设置的项目。"
+            default: return state + "。关闭将停止当前任务，未保存的内容会丢失。"
+            }
+        }
         switch module {
         case .clipboard where !app.clipboard.items.isEmpty || work.queue.collect:
             return "关闭后会清空本次运行中的剪贴板历史和粘贴队列，系统剪贴板保留。"
@@ -330,13 +366,14 @@ import SwiftUI
 
 private struct ModulePanel: View {
     @ObservedObject var manager: ModuleManager
+    @ShotState private var help: PartnerModule?
     private var current: String { WorkspacePreset.matching(manager.policy)?.title ?? "自定义" }
     var body: some View {
         TimelineView(.periodic(from: .now, by: 3)) { _ in
             let active =
                 manager.activeOnly ? Set(PartnerModule.allCases.filter { manager.running($0) != nil }) : nil
             content(visible: manager.matches(activeOnly: active))
-        }
+        }.sheet(item: $help) { UsageTip($0) }
     }
     private func content(visible: Set<PartnerModule>) -> some View {
         VStack(alignment: .leading, spacing: 13) {
@@ -361,6 +398,7 @@ private struct ModulePanel: View {
             HStack(alignment: .top, spacing: 15) {
                 VStack(alignment: .leading, spacing: 4) {
                     category(nil)
+                    category(nil, recent: true)
                     ForEach(ModuleArea.allCases) { category($0) }
                     Spacer(minLength: 8)
                     Button {
@@ -373,7 +411,8 @@ private struct ModulePanel: View {
                 VStack(spacing: 8) {
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(Color.lpMuted)
-                        TextField("搜索全部模块和工具", text: $manager.filter).textFieldStyle(.plain)
+                        TextField(manager.newOnly ? "搜索 4 项新功能" : "搜索全部模块和工具", text: $manager.filter)
+                            .textFieldStyle(.plain)
                         if !manager.filter.isEmpty {
                             Button {
                                 manager.filter = ""
@@ -387,21 +426,26 @@ private struct ModulePanel: View {
                     moduleList(visible)
                 }
             }
-            Text(manager.message.isEmpty ? "停用会释放对应窗口和快捷键，保留设置。本页每 3 秒刷新主进程内存和模块状态。" : manager.message)
+            Text(manager.message.isEmpty ? guidance : manager.message)
                 .font(.caption).foregroundStyle(Color.lpMuted).lineLimit(2).fixedSize(
                     horizontal: false, vertical: true)
         }.padding(19)
     }
-    private func category(_ section: ModuleArea?) -> some View {
-        let chosen = manager.filter.isEmpty && manager.area == section
-        let modules = section?.modules ?? PartnerModule.allCases
+    private var guidance: String {
+        manager.newOnly ? "开启后，点「打开」开始使用。使用相机时需另行启动取景。" : "停用会释放对应窗口和快捷键，保留设置。本页每 3 秒刷新主进程内存和模块状态。"
+    }
+    private func category(_ section: ModuleArea?, recent: Bool = false) -> some View {
+        let chosen = manager.newOnly == recent && manager.area == section && (manager.filter.isEmpty || recent)
+        let modules = recent ? PartnerModule.additions : section?.modules ?? PartnerModule.allCases
         return Button {
             manager.filter = ""
             manager.area = section
+            manager.newOnly = recent
+            manager.message = ""
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: section?.symbol ?? "square.grid.2x2").frame(width: 17)
-                Text(section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
+                Image(systemName: recent ? "sparkles" : section?.symbol ?? "square.grid.2x2").frame(width: 17)
+                Text(recent ? "4.1 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
                 Spacer(minLength: 1)
                 Text("\(modules.count)").font(.caption.monospacedDigit())
             }.padding(.horizontal, 10).frame(height: 36)
@@ -410,25 +454,48 @@ private struct ModulePanel: View {
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityAddTraits(chosen ? .isSelected : [])
     }
+    private struct Section: Identifiable {
+        let id: String
+        let modules: [PartnerModule]
+    }
+    private static let regular = ModuleArea.allCases.map { Section(id: $0.rawValue, modules: $0.modules) }
+    private static let recent = [
+        ("4.1", "截图、识别与价格")
+    ].map { version, label in
+        Section(
+            id: version + "  ·  " + label, modules: PartnerModule.additions.filter { $0.introduced == version })
+    }
     private func moduleList(_ visible: Set<PartnerModule>) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 6) {
-                ForEach(ModuleArea.allCases) { group in
-                    let rows = group.modules.filter { visible.contains($0) }
-                    if !rows.isEmpty {
-                        Text(group.rawValue).font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Color.lpMuted).padding(.top, 6).padding(.bottom, 2)
-                        ForEach(rows) { m in row(m) }
-                    }
+            // A lazy stack recreated while moving between presets can briefly present
+            // an empty page. Only the large full catalog needs lazy construction.
+            Group {
+                if visible.count <= PartnerModule.additions.count {
+                    VStack(alignment: .leading, spacing: 6) { sections(visible) }
+                } else {
+                    LazyVStack(alignment: .leading, spacing: 6) { sections(visible) }
                 }
-                if visible.isEmpty {
-                    Text(manager.activeOnly ? "没有正在使用的匹配项" : "没有匹配的模块").foregroundStyle(Color.lpMuted).padding()
-                }
-            }.padding(.horizontal, 1).padding(.bottom, 5)
-        }.id((manager.area?.id ?? "") + manager.filter + (manager.activeOnly ? "active" : "all"))
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 1).padding(.bottom, 5)
+        }.id(
+            (manager.newOnly ? "recent" : manager.area?.id ?? "") + manager.filter
+                + (manager.activeOnly ? "active" : "all"))
+    }
+    @ViewBuilder private func sections(_ visible: Set<PartnerModule>) -> some View {
+        ForEach(manager.newOnly ? Self.recent : Self.regular) { group in
+            let rows = group.modules.filter { visible.contains($0) }
+            if !rows.isEmpty {
+                Text(group.id).font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.lpMuted).padding(.top, 6).padding(.bottom, 2)
+                ForEach(rows) { m in row(m) }
+            }
+        }
+        if visible.isEmpty {
+            Text(manager.activeOnly ? "没有正在使用的匹配项" : "没有匹配的模块").foregroundStyle(Color.lpMuted).padding()
+        }
     }
     private func settings(_ m: PartnerModule) -> String? {
-        switch m {
+        if m.introduced != nil { return m.rawValue }
+        return switch m {
         case .wheel, .dropWheel, .appWheel, .mouseWheel: "wheelSettings"
         case .duty, .awake: "duty"
         case .windowMagic: "magicSettings"
@@ -450,16 +517,29 @@ private struct ModulePanel: View {
             get: { !manager.policy.disabled.contains(m) }, set: { manager.request(m, enabled: $0) })
         let active = manager.running(m)
         return HStack(spacing: 10) {
-            if m.parent != nil {
+            if m.parent != nil && !manager.newOnly {
                 Image(systemName: "arrow.turn.down.right").foregroundStyle(Color.lpMuted).padding(.leading, 14)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(m.title).fontWeight(.semibold)
+                HStack(spacing: 5) {
+                    Text(m.title).fontWeight(.semibold)
+                    if m.introduced != nil {
+                        Button {
+                            help = m
+                        } label: {
+                            Image(systemName: "questionmark.circle")
+                        }
+                        .buttonStyle(.plain).foregroundStyle(Color.lpGreen)
+                        .help("查看用法").accessibilityLabel("查看" + m.title + "用法")
+                    }
+                }
                 Text(m.detail).font(.system(size: 11.5)).foregroundStyle(Color.lpMuted)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 1)
-            if m == .volume, !parentOff {
+            if parentOff && m.introduced != nil {
+                Button("一起开启") { manager.dependencies(m) }.buttonStyle(.borderless)
+            } else if m == .volume, !parentOff {
                 Button("设置") { manager.app.workbench.ring.showVolumeSettings() }.buttonStyle(.borderless)
             } else if let id = settings(m), manager.app.toolbox.allowed(id) {
                 Button("打开") {

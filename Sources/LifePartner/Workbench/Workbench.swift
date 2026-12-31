@@ -7,6 +7,7 @@ import SwiftUI
     let root: URL?
     let defaults: UserDefaults?
     let windows = PanelRack()
+    lazy var plus = Companions(self)
     var onWatchMatch: (String) -> Void = { _ in }
     let activity: Activity
     let bag: Backpack
@@ -254,7 +255,10 @@ import SwiftUI
         queue.connect()
         desk.connect()
         downloads.connect()
-        app.language.library.usage = { [weak self] m, n in self?.activity.count(m, by: n) }
+        plus.connect()
+        app.language.library.usage = { [weak self] m, n in
+            self?.activity.count(m, by: n)
+        }
         capture.measured = { [weak self] id, rect in self?.ruler(id, rect: rect) }
         capture.imageTool = { [weak self] kind, image in
             guard let self else { return }
@@ -273,6 +277,7 @@ import SwiftUI
         onWatchMatch = { [weak self] id in self?.routines.run(id, via: .monitor) }
         rest.onChange = { [weak self] in
             if $0 {
+                self?.plus.suspend()
                 self?.reader.stop()
                 self?.quickLog.voice.cancel()
             }
@@ -293,6 +298,7 @@ import SwiftUI
     }
 
     func shutdown() {
+        plus.shutdown()
         ring.cancel()
         magic.stop()
         fileUse.clear()

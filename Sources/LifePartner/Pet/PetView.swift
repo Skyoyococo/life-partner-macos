@@ -279,6 +279,13 @@ final class PetView: CanvasView {
         RunLoop.main.add(tick, forMode: .common)
         timer = tick
     }
+    // Under memory pressure ImageIO may need to decode an entire sheet to draw
+    // one tile. Back off only the next idle tick. Never cache the whole animation
+    // or slow down clicks, reminders or drag feedback.
+    static func idleDelay(drawTime: TimeInterval, interval: TimeInterval) -> TimeInterval? {
+        guard drawTime > interval * 0.08, interval < 0.4 else { return nil }
+        return min(0.4, drawTime * 12.5)
+    }
     @objc private func step() {
         if let tapStart, now - tapStart >= tapDuration {
             self.tapStart = nil
@@ -286,7 +293,16 @@ final class PetView: CanvasView {
         }
         if !animated { updateAnimation() }
         if idleLayer != nil {
-            if showIdleFrame() { return }
+            let before = CACurrentMediaTime()
+            if showIdleFrame() {
+                if let timer,
+                    let delay = Self.idleDelay(
+                        drawTime: CACurrentMediaTime() - before, interval: timer.timeInterval)
+                {
+                    timer.fireDate = Date(timeIntervalSinceNow: delay)
+                }
+                return
+            }
             removeIdleFrame()
         }
         needsDisplay = true

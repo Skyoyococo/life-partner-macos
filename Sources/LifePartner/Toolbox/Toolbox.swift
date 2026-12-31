@@ -366,3 +366,7 @@ final class Toolbox: NSObject {
         }
     }
 }
+
+extension Toolbox {
+    var staticTools: Set<String> { Set(items.lazy.map(\.id).filter { !$0.hasPrefix("routine.") }) }
+}

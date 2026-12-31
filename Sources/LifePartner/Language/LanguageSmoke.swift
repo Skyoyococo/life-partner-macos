@@ -30,7 +30,9 @@
             precondition(message == nil)
             let panel = language.translation!
             var values = [String]()
-            for _ in 0..<(installed ? 150 : 6) {
+            // A cold on-device model may take longer than 15 s on a busy Mac.
+            // Keep the same equality checks and stop as soon as the result appears.
+            for _ in 0..<(installed ? 450 : 6) {
                 try! await Task.sleep(for: .milliseconds(100))
                 values = results(panel.contentView!).filter { !$0.isEmpty }
                 if values.count >= 2 { break }

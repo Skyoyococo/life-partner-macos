@@ -29,9 +29,17 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
                 .macStatus, .windowMagic, .fileUse, .clipboard, .queue, .drawer, .downloads, .desk, .interruption,
                 .inputRules,
             ]
-        case .capture: [.screenshots, .attachment, .live, .subtitles, .replay, .language, .images, .reading]
-        case .habits: [.reminders, .quickLog, .dictation, .receipt, .earnings, .memory, .games]
-        case .devices: [.phone, .adaptive, .player, .gestures, .audio, .guardDesk]
+        case .capture:
+            [
+                .screenshots, .attachment, .live, .subtitles, .replay, .language, .images, .reading, .requests,
+                .tutorial,
+            ]
+        case .habits:
+            [.reminders, .quickLog, .dictation, .receipt, .earnings, .timePrice, .memory, .games]
+        case .devices:
+            [
+                .phone, .adaptive, .player, .gestures, .audio, .guardDesk, .cameraScan,
+            ]
         case .automation: [.duty, .awake, .quota, .development, .routines, .countdown]
         }
     }
@@ -130,6 +138,10 @@ public enum FirstLaunch {
 extension PartnerModule {
     public var detail: String {
         switch self {
+        case .requests: "给截图编号、听写改动，导出需求和验收清单"
+        case .tutorial: "按步骤截取或添加截图，导出 Markdown、HTML 和 PDF"
+        case .timePrice: "框选或输入价格，换算工时、添加心愿或生成记账草稿"
+        case .cameraScan: "用内置摄像头读手机上的文字、二维码、金额和单号"
         case .pet: "召唤、换角色、休息与提醒气泡"
         case .volume: "在桌宠身上滚动以调节系统音量"
         case .wheel: "按住小青，滑向一个工具后松手"

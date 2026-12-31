@@ -203,6 +203,29 @@
       key('全部任务','progress','duty');
     }
   }
+  let pinnedSignature = '';
+  function renderButtons(data) {
+    const rows = rights.has('buttons') ? (data.buttons || []) : [];
+    const signature = JSON.stringify(rows);
+    if (pinnedSignature === signature) return;
+    pinnedSignature = signature;
+    $('playerButtons').replaceChildren();
+    $('buttonTip').hidden = rows.length > 0;
+    for (const item of rows) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.title;
+      button.disabled = !item.active;
+      button.addEventListener('click', async () => {
+        if (!rights.has('buttons') || button.disabled) return;
+        button.disabled = true;
+        try { paint(await send('button', {value:item.id})); }
+        catch (error) { report(error); }
+        finally { if (button.isConnected) button.disabled = !item.active; }
+      });
+      $('playerButtons').append(button);
+    }
+  }
   function paint(data) {
     if (data.status !== 'linked' || dead) return;
     if (!paired) {
@@ -211,6 +234,7 @@
       paired = true;
     }
     toggleRights(data.access || []);
+    renderButtons(data);
     updatePanel(data);
     if (data.counts) {
       all('[data-record]').forEach(el => el.querySelector('b').textContent = data.counts[Number(el.dataset.record)]);

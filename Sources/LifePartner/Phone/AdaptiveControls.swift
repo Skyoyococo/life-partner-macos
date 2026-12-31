@@ -89,6 +89,7 @@ extension PhoneBridge {
         case .adaptive: app.modules.allows(.adaptive)
         case .reading: app.modules.allows(.reading)
         case .player: app.modules.allows(.player)
+        case .buttons: app.modules.allows(.moveButton)
         case .duty: app.modules.allows(.duty)
         case .replay: app.modules.allows(.replay)
         case .clipboard: app.modules.allows(.clipboard)

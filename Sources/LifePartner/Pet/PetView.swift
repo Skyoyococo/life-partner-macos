@@ -45,6 +45,14 @@ final class PetView: CanvasView {
     var receive: ((NSPasteboard) -> Bool)?
     var openBag: () -> Void = {}
     var openJob: () -> Void = {}
+    var groupProgress: [Bool?] = [] {
+        didSet {
+            if oldValue != groupProgress {
+                updateAnimation()
+                needsDisplay = true
+            }
+        }
+    }
     var job: DutyPhase? { didSet { if oldValue != job { updateAnimation() } } }
     private var jobArea: NSRect { NSRect(x: 0, y: bounds.maxY - 28, width: 36, height: 28) }
     var sleeping = false { didSet { if oldValue != sleeping { updateAnimation() } } }
@@ -269,7 +277,9 @@ final class PetView: CanvasView {
         let info = pack?.manifest
         let frames = info?.states[state] ?? info?.states["idle"]
         guard info?.cycle != nil || (frames?.count ?? 0) > 1 || tapStart != nil else { return }
-        if state == "idle", job == nil, !hoveringDrop, info?.cycle == nil, (frames?.count ?? 0) > 1 {
+        if state == "idle", job == nil, groupProgress.isEmpty, !hoveringDrop, info?.cycle == nil,
+            (frames?.count ?? 0) > 1
+        {
             _ = showIdleFrame()
         }
         let fps = tapStart == nil ? info?.fps ?? 5 : max(15, info?.fps ?? 0)
@@ -342,6 +352,18 @@ final class PetView: CanvasView {
         } else {
             render(elapsed: t)
             if !sleeping { decorateJob(t) }
+        }
+        if !groupProgress.isEmpty, !sleeping {
+            let step = min(9, (bounds.width - 10) / CGFloat(groupProgress.count))
+            let width = step * CGFloat(groupProgress.count) + 6
+            let x = bounds.midX - width / 2
+            box(NSRect(x: x, y: 1, width: width, height: 14), 7, .ink, border: .white)
+            for (i, result) in groupProgress.enumerated() {
+                let color =
+                    result == true ? NSColor(0x67E8AB) : result == false ? NSColor(0xFF9978) : NSColor.white
+                color.setFill()
+                NSBezierPath(ovalIn: NSRect(x: x + 4 + CGFloat(i) * step, y: 5, width: step - 2, height: 6)).fill()
+            }
         }
         if let job, !sleeping {
             box(jobArea.insetBy(dx: 2, dy: 2), 11, job == .failed ? NSColor(0xA54432) : .ink, border: .white)

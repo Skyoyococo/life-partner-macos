@@ -1,6 +1,6 @@
-# Life Partner 4.1 privacy notes
+# Life Partner 4.2 privacy notes
 
-[简体中文](PRIVACY.md) · Local macOS builds of 4.1.0 · December 2026
+[简体中文](PRIVACY.md) · Local macOS builds of 4.2.0 · December 2026
 
 Life Partner requires no account. The app includes no ads, third-party analytics, remote crash reporting or developer-operated sync service. Logging, local search and on-device recognition work offline. See below for the optional network, other apps and system downloads.
 
@@ -23,17 +23,18 @@ Existing installations retain the support folder `~/Library/Application Support/
 | Session data | Clipboard history is off by default. When enabled it holds up to 40 plain-text entries of up to 32 KiB each in memory. Filtering confidential markers and short numeric strings cannot exclude every secret. Pause, remove individual items or clear the list. The paste queue, recent captions, task status and downloads list also end on quit. Saved copies, transferred files and the system clipboard have independent lifetimes. |
 | AI quota | Optional daily summaries cover up to 30 days in `quota-days-v1.json`. Disable or clear them under daily history. Accounts within a service share the same history. |
 
-### Optional data in 4.1
+### Optional data in 4.2
 
 - **Marked requests and tutorials** discard in-memory drafts on close. You control exported files and clipboard copies.
 - **Time price tags** save deferred purchases and due times. Wishes and confirmed expenses are separate records.
+- **Grouped waits** reuse existing task events. **Media coordination** and **episode limits** inspect selected players, media identifiers, progress, output devices or a selected browser region during the session. Resuming music requires confirmation. **Player buttons** send temporary identifiers, predefined labels and availability to a paired phone with a separate grant. The app checks the foreground app, window and control before each press. Disconnecting removes the buttons.
 
 ## Permissions you may encounter
 
 | System capability | Purpose and user controls |
 | --- | --- |
-| Screen recording | Region captures, manually recorded steps, monitoring, live pins, captions and region sharing read screen content. Text and code recognition run locally. Pause or stop continuous tasks, and review redactions before copying or sharing a screen image. |
-| Accessibility, input and automation | Selected text, window placement, media playback, paste, side buttons and the desk guard may use these controls. A selection fallback may briefly use Copy and try to restore the clipboard. Other clipboard tools can see it and concurrent writes can interrupt restoration. Use the macOS lock screen to protect a session. |
+| Screen recording | Region captures, manually recorded steps, browser end markers, monitoring, live pins, captions and region sharing read screen content. Text and code recognition run locally. Pause or stop continuous tasks, and review redactions before copying or sharing a screen image. |
+| Accessibility, input and automation | Selected text, window placement, media playback and button control, paste, side buttons and the desk guard may use these controls. A selection fallback may briefly use Copy and try to restore the clipboard. Other clipboard tools can see it and concurrent writes can interrupt restoration. Use the macOS lock screen to protect a session. |
 | Camera, microphone and speech recognition | Gestures and optional phone-screen scanning use the camera. Scanning stops the preview on capture or timeout. Dictation for logs and screenshot notes uses the microphone while held. The app processes them locally without storing the original audio or video. Text input remains available without dictation. |
 | Files and folders | Used for dropped files, pet imports, open-file checks, download monitoring and exports. Open-file checks can show process names and paths. Download monitoring must be started by the user. Manage downloaded, transferred and exported copies separately. |
 | Local network | The phone remote listens on a chosen address when pairing is enabled. Grant or withdraw individual capabilities and disconnect when finished. |

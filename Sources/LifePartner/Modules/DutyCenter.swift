@@ -148,6 +148,7 @@ typealias DutyPipe = PartnerPipe<DutyPulse>
         inbox.stop()
         power.stop()
         board = DutyBoard()
+        app.workbench?.grouped?.reconcileJobs()
         notified = nil
         app.pet?.assignment.dismiss()
         app.pet?.view?.job = nil
@@ -169,6 +170,12 @@ typealias DutyPipe = PartnerPipe<DutyPulse>
         refreshPet()
         if pulse.phase == .complete || pulse.phase == .failed || pulse.phase == .waiting {
             app.workbench.taskCompleted()
+        }
+        if let group = app.workbench.grouped {
+            let terminal = pulse.phase == .complete || pulse.phase == .failed || pulse.phase == .ended
+            let merged = terminal && group.signal(.job(pulse.id), ok: pulse.phase == .complete)
+            group.reconcileJobs()
+            if merged { return }
         }
         guard !quiet, !app.deskGuard.active, !app.pet.temporarilyHidden else { return }
         guard
@@ -195,6 +202,7 @@ typealias DutyPipe = PartnerPipe<DutyPulse>
     }
     func forget(_ id: String) {
         board.forget(id)
+        app.workbench.grouped?.reconcileJobs()
         power.update(board)
         if notified == id {
             app.pet.assignment.dismiss()

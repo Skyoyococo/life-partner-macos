@@ -22,10 +22,10 @@
         <key>NSSendTypes</key><array><string>public.utf8-plain-text</string></array>
     </dict></array>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>4.1.0</string>
-    <key>CFBundleVersion</key><string>25</string>
+    <key>CFBundleShortVersionString</key><string>4.2.0</string>
+    <key>CFBundleVersion</key><string>26</string>
     <key>NSLocalNetworkUsageDescription</key><string>仅在你开启手机遥控时连接同一局域网内扫码配对的手机。可随时断开。</string>
-    <key>NSAppleEventsUsageDescription</key><string>仅在你使用播放器锁定、定时暂停或进度控制时，向选定的播放器发送播放、暂停或进度指令。</string>
+    <key>NSAppleEventsUsageDescription</key><string>在你使用播放控制、看完这一集或媒体协调时，向选定的播放器获取播放状态或发送播放、暂停和进度指令。</string>
     <key>NSMicrophoneUsageDescription</key><string>在补记、圈图或教程中按住说话时采集语音，松开就停止，不保存录音。</string>
     <key>NSSpeechRecognitionUsageDescription</key><string>只使用本机中文语音识别生成可编辑的记录和标注。设备不支持时可用文字输入。</string>
     <key>NSCameraUsageDescription</key><string>仅在你启动手势遥控、练习或举屏识别时，使用 Mac 内置摄像头在本机识别手势或读图。不录制、不上传。</string>

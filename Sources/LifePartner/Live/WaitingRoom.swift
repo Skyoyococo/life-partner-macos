@@ -67,8 +67,10 @@ extension Workbench {
             self?.activity.updateWait(id, running: active)
             state.setRunning(active)
         }
+        session.merged = { [weak self] in self?.grouped?.includes(.watch(id)) == true }
         session.onEnd = { [weak self] matched, image in
             guard let self else { return }
+            grouped?.signal(.watch(id), ok: matched)
             activity.endWait(id, completed: matched ? settings.family : nil)
             if !matched || rest.sleeping { windows.close(state.key) }
             if matched {

@@ -182,6 +182,7 @@ extension ScreenJob {
     let source: RegionSource
     let settings: WatchSettings?
     var state: (Bool) -> Void = { _ in }
+    var merged: () -> Bool = { false }
     var onEnd: (Bool, CGImage?) -> Void = { _, _ in }
     var showWaiting: () -> Void = {}
     private var detector: WatchDetector?
@@ -244,7 +245,7 @@ extension ScreenJob {
                         }
                         if matched {
                             let image = settings.preview ? Self.thumbnail(frame) : nil
-                            self?.report(settings.message, image)
+                            if self?.merged() != true { self?.report(settings.message, image) }
                             self?.finish(matched: true, image: image)
                             break
                         }

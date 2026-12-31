@@ -65,13 +65,15 @@ public struct PhoneHTTP: Sendable {
 }
 
 public enum PhoneAccess: String, CaseIterable, Sendable, Codable, Identifiable {
-    case media, player, reading, adaptive, duty, replay, pointer, records, clipboard, watch, screenshot, region,
+    case media, player, buttons, reading, adaptive, duty, replay, pointer, records, clipboard, watch, screenshot,
+        region,
         files, actions
     public var id: String { rawValue }
     public var title: String {
         switch self {
         case .media: "媒体与上下翻页"
         case .player: "锁定播放目标"
+        case .buttons: "按钮搬家"
         case .reading: "自动阅读"
         case .adaptive: "随应用换键"
         case .duty: "小青值班动态"
@@ -90,6 +92,7 @@ public enum PhoneAccess: String, CaseIterable, Sendable, Codable, Identifiable {
         switch self {
         case .media: "播放、暂停、音量、滚动。需要辅助功能。"
         case .player: "可在已支持的播放器中选择本次播放目标。播放仍需媒体授权。"
+        case .buttons: "仅允许按下你在 Mac 选定的前台播放器控件。需辅助功能。"
         case .reading: "只在 Mac 选定的浏览器启动、调速和停止自动滚动。"
         case .adaptive: "只发送应用类别。允许专用按键和本机阅读标记，需辅助功能。"
         case .replay: "在手机点「读取最近字幕」时，发送本机最近 30 句原文和译文。"
@@ -109,12 +112,13 @@ public enum PhoneAccess: String, CaseIterable, Sendable, Codable, Identifiable {
 public struct PhoneInstruction: Codable, Sendable {
     public enum Command: String, Codable, Sendable {
         case hello, state, disconnect, media, move, tap, scroll, record, readClip, writeClip, requestShot, shot,
-            view, download, routine, adaptive, duty, replay, player, reading
+            view, download, routine, adaptive, duty, replay, player, reading, button
         public var permission: PhoneAccess? {
             switch self {
             case .hello, .state, .disconnect: nil
             case .media, .scroll: .media
             case .player: .player
+            case .button: .buttons
             case .reading: .reading
             case .adaptive: .adaptive
             case .duty: .duty
@@ -145,6 +149,12 @@ public struct PhoneInstruction: Codable, Sendable {
         self.x = x
         self.y = y
         self.choice = choice
+    }
+    public var pinnedID: UUID? {
+        guard command == .button, let value, value.utf8.count == 36, option == nil, x == nil, y == nil,
+            choice == nil
+        else { return nil }
+        return UUID(uuidString: value)
     }
     public func record(packs: PackList, now: Date = Date()) throws -> Entry {
         guard command == .record, let choice, let kind = Kind(rawValue: choice) else {

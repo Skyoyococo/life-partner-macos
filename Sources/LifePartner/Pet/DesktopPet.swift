@@ -133,6 +133,7 @@ final class DesktopPet: NSObject {
                 pet.sleeping = app.workbench.rest.sleeping
                 pet.openJob = { [weak self] in self?.app.toolbox.run("duty") }
                 app.workbench.duty.refreshPet()
+                app.workbench.grouped?.refreshPet()
                 if app.modules.allows(.pocket) {
                     pet.registerForDraggedTypes(Backpack.types)
                     pet.bagCount = app.workbench.bag.items.count
@@ -251,6 +252,7 @@ final class DesktopPet: NSObject {
     func setCapturing(_ active: Bool) {
         capturing = active
         updatePresence()
+        if !active { app.workbench.plus.deliverWaitIfReady() }
     }
 
     func setGuarding(_ active: Bool) {
@@ -263,6 +265,7 @@ final class DesktopPet: NSObject {
         temporarilyHidden = hidden
         app.workbench.activity.petEnabled = panel != nil && !hidden
         updatePresence()
+        if !hidden { app.workbench.plus.deliverWaitIfReady() }
     }
 
     private func updatePresence() {

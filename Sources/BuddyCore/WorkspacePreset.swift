@@ -38,9 +38,10 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
             [.reminders, .quickLog, .dictation, .receipt, .earnings, .timePrice, .memory, .games]
         case .devices:
             [
-                .phone, .adaptive, .player, .gestures, .audio, .guardDesk, .cameraScan,
+                .phone, .adaptive, .player, .gestures, .audio, .guardDesk, .cameraScan, .episode, .musicFocus,
+                .moveButton,
             ]
-        case .automation: [.duty, .awake, .quota, .development, .routines, .countdown]
+        case .automation: [.duty, .awake, .quota, .development, .routines, .countdown, .groupWait]
         }
     }
 }
@@ -81,7 +82,7 @@ public enum WorkspacePreset: String, CaseIterable, Identifiable, Sendable {
         case .light: return basics
         case .office:
             return basics.union(ModuleArea.work.modules).union(ModuleArea.capture.modules).union([
-                .appWheel, .guardDesk, .audio, .duty, .quota, .development, .routines, .countdown,
+                .appWheel, .guardDesk, .audio, .duty, .quota, .development, .routines, .countdown, .groupWait,
             ])
         case .life:
             return basics.union(ModuleArea.habits.modules)
@@ -142,6 +143,10 @@ extension PartnerModule {
         case .tutorial: "按步骤截取或添加截图，导出 Markdown、HTML 和 PDF"
         case .timePrice: "框选或输入价格，换算工时、添加心愿或生成记账草稿"
         case .cameraScan: "用内置摄像头读手机上的文字、二维码、金额和单号"
+        case .groupWait: "把值班、屏幕监测和下载事件放在一起提醒"
+        case .episode: "按集数或画面信号停止连播，按需请求睡眠"
+        case .musicFocus: "视频播放时暂停音乐，结束后再询问是否继续"
+        case .moveButton: "把播放器控件带到已配对的手机上"
         case .pet: "召唤、换角色、休息与提醒气泡"
         case .volume: "在桌宠身上滚动以调节系统音量"
         case .wheel: "按住小青，滑向一个工具后松手"

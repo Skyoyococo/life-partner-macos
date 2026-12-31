@@ -165,6 +165,7 @@ import UniformTypeIdentifiers
         }
     }
     func stop(_ detail: String = "服务已关闭") {
+        work.buttons?.revoke()
         work.reader.disconnect()
         work.player.disconnect()
         generation = UUID()
@@ -208,6 +209,7 @@ import UniformTypeIdentifiers
             permissions.insert(type)
         } else {
             permissions.remove(type)
+            if type == .buttons { work.buttons?.revoke() }
             if type == .reading { work.reader.disconnect() }
             if type == .player { work.player.disconnect() }
             if type == .duty { tokens.removeAll() }
@@ -234,6 +236,9 @@ import UniformTypeIdentifiers
         guard active else { return response(["status": "pending"]) }
         var values: [String: Any] = ["status": "linked", "access": permissions.map(\.rawValue)]
         appendAdaptive(&values)
+        if permissions.contains(.buttons), available(.buttons) {
+            values["buttons"] = work.buttons?.published ?? []
+        }
         if permissions.contains(.reading), available(.reading) {
             values["reading"] = work.reader.active ? work.reader.speed : 0
         }
@@ -319,6 +324,11 @@ import UniformTypeIdentifiers
                 guard work.reader.command(request.value) else { return error("请在 Mac 开启阅读权限并将鼠标放在已选浏览器上") }
             } else {
                 guard work.player.selectFromPhone(request.value) else { return error("请在 Mac 打开对应的播放器，再试一次") }
+            }
+            return sessionData()
+        case .button:
+            guard let id = request.pinnedID, work.buttons?.invoke(id) == true else {
+                return error("按钮失效或播放器未在前台，请在 Mac 重新框选。")
             }
             return sessionData()
         case .replay:

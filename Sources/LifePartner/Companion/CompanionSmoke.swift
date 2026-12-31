@@ -24,16 +24,16 @@
             precondition(defaults.dictionary(forKey: "toolShortcuts") as? [String: String] == keys)
             precondition(defaults.stringArray(forKey: FirstLaunch.layoutKey) == tiles)
             var saved = migrated.policy
-            saved.set(.cameraScan, enabled: true)
+            saved.set(.groupWait, enabled: true)
             defaults.set(saved.stored, forKey: FirstLaunch.modulesKey)
             let reopened = ModuleManager(app, defaults: defaults)
-            precondition(reopened.policy == saved && reopened.allows(.cameraScan))
+            precondition(reopened.policy == saved && reopened.allows(.groupWait))
         }
         defaults.removePersistentDomain(forName: suite)
         precondition(FirstLaunch.seedIfNew(hasLedger: false, defaults: defaults))
         let fresh = ModuleManager(app, defaults: defaults)
         precondition(fresh.policy == WorkspacePreset.light.policy)
-        print("PASS 4.1 new install, upgrade from full/custom, next launch and unchanged keys / layout")
+        print("PASS 4.2 new install, upgrade from full/custom, next launch and unchanged keys / layout")
     }
 
     @MainActor func testCompanions(_ app: AppDelegate, snapshot: (NSView, String) -> Void) async {
@@ -158,18 +158,91 @@
         m.set(.receipt, enabled: true)
         if ProcessInfo.processInfo.environment["LP_FAST"] != "1" {
             let camera = w.plus.resolve(.cameraScan) as! CameraScan
-            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 4.1")
+            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 4.2")
             camera.accept(fixture, source: nil)
             for _ in 0..<960 where camera.recognizing { try? await Task.sleep(for: .milliseconds(75)) }
             precondition(
                 !camera.running && !camera.recognizing && camera.frame == nil
-                    && camera.codes == ["Life Partner 4.1"] && camera.reading.prices.contains(3900),
+                    && camera.codes == ["Life Partner 4.2"] && camera.reading.prices.contains(3900),
                 camera.message + " / " + camera.output)
             await shot(.cameraScan)
             w.windows.close("cameraScan")
             precondition(camera.output.isEmpty && w.plus[.cameraScan] == nil)
             print("PASS 4.1 screenshots, steps, export, camera-free Vision, price and lifecycle")
         }
+        let jobs = w.plus.resolve(.groupWait) as! GroupWait
+        w.duty.quiet = true
+        func pulse(_ id: String, _ phase: DutyPhase) {
+            w.duty.receive(DutyPulse(agent: .demo, session: id, phase: phase))
+        }
+        pulse("build", .working)
+        pulse("tests", .thinking)
+        jobs.show()
+        jobs.selected = [.job("demo.build"), .job("demo.tests")]
+        jobs.start()
+        pulse("build", .complete)
+        precondition(jobs.group?.succeeded == 1 && jobs.activity != nil)
+        await shot(.groupWait)
+        pulse("tests", .complete)
+        precondition(jobs.group?.outcome == .done && jobs.activity == nil)
+        pulse("again", .working)
+        jobs.refresh()
+        jobs.selected = [.job("demo.again")]
+        jobs.start()
+        w.duty.forget("demo.again")
+        precondition(jobs.group?.outcome == .incomplete)
+        func completeDuringCapture() {
+            app.pet.companion.dismiss()
+            pulse("deferred", .working)
+            jobs.refresh()
+            jobs.selected = [.job("demo.deferred")]
+            jobs.start()
+            app.pet.setCapturing(true)
+            pulse("deferred", .complete)
+            precondition(jobs.group?.outcome == .done && app.pet.companion.panel == nil)
+        }
+        completeDuringCapture()
+        app.pet.setCapturing(false)
+        precondition(app.pet.companion.panel != nil)
+        completeDuringCapture()
+        // Module settings are locked during a region selection. Keep the pet hidden
+        // while leaving selection, then disable a module with a pending notice.
+        app.pet.setTemporarilyHidden(true)
+        app.pet.setCapturing(false)
+        precondition(app.pet.companion.panel == nil)
+        m.set(.groupWait, enabled: false)
+        app.pet.setTemporarilyHidden(false)
+        precondition(app.pet.companion.panel == nil)
+        precondition(w.plus[.groupWait] == nil && jobs.group == nil)
+        m.set(.groupWait, enabled: true)
+        w.duty.stop()
+        w.duty.quiet = false
+        print("PASS combined live duty, removal and cleanup")
+        for f in [PartnerModule.episode, .musicFocus, .moveButton] {
+            w.plus.open(f)
+            await shot(f)
+            if let episode = w.plus[f] as? EpisodeStop {
+                episode.start()
+                precondition(!episode.active)
+            }
+            if let focus = w.plus[f] as? MusicFocus {
+                focus.start()
+                precondition(focus.phase == .off)
+            }
+            if let remote = w.buttons { precondition(remote.published.isEmpty && !remote.invoke(UUID())) }
+            m.set(f, enabled: false)
+            precondition(w.plus[f] == nil && w.windows[f.rawValue] == nil)
+            m.set(f, enabled: true)
+        }
+        for script in [
+            PlaybackApp.quickTime.stateScript, PlaybackApp.music.stateScript,
+            PlaybackApp.music.musicScript(resume: true), PlaybackApp.music.musicScript(resume: false),
+        ] {
+            var issue: NSDictionary?
+            let result = NSAppleScript(source: script)?.compileAndReturnError(&issue)
+            precondition(result == true, "Template is not valid \(String(describing:issue))")
+        }
+        print("PASS 4.2 player panels, AppleScript compilation and preview guard")
         m.showNew()
         try? await Task.sleep(for: .milliseconds(220))
         precondition(m.matches() == Set(PartnerModule.additions))

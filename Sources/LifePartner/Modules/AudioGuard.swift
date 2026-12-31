@@ -81,6 +81,11 @@ import SwiftUI
         else { return nil }
         return v
     }
+    var routeIdentity: String? {
+        let route = output()
+        guard let id = route.0, let kind = route.1 else { return nil }
+        return String(id) + "-" + kind.rawValue
+    }
     private func output() -> (AudioObjectID?, Route?) {
         guard let id = value(system, kAudioHardwarePropertyDefaultOutputDevice), id != kAudioObjectUnknown,
             let type = value(id, kAudioDevicePropertyTransportType)

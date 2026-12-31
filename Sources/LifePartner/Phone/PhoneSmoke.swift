@@ -115,6 +115,21 @@
         let empty = try! app.ledger.entries(on: Date())
         precondition(empty.isEmpty)
         for perm in PhoneAccess.allCases { b.permit(perm, true) }
+        let shelf = work.plus.resolve(.moveButton) as! ButtonShelf
+        precondition(b.permissions.contains(.buttons) && shelf.allowed)
+        let chosen = UUID()
+        shelf.example = chosen
+        await expectWeb(
+            "document.querySelector('#playerButtons button')?.textContent==='下一集'", what: "moved button appeared")
+        _ = await js("document.querySelector('#playerButtons button').click()")
+        await waitFor("only the locally picked control") { shelf.received == chosen }
+        app.modules.set(.moveButton, enabled: false)
+        precondition(shelf.example == nil && shelf.received == nil && !b.permissions.contains(.buttons))
+        await expectWeb(
+            "document.getElementById('playerButtons').childElementCount===0", what: "button removed at revocation")
+        app.modules.set(.moveButton, enabled: true)
+        precondition(!b.permissions.contains(.buttons))
+        print("PASS selected phone button and revocation")
         let routine = Routine(title: "测试问好", steps: [.greet], phone: true)
         precondition(work.routines.save(routine) == nil)
         await expectWeb("!document.querySelector('[data-allow=records]').hidden", what: "new access appeared")

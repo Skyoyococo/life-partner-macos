@@ -325,6 +325,9 @@ import SwiftUI
         app.popover?.performClose(nil)
         work.countdown.revalidate()
         work.phone.refreshModules()
+        if !allows(.screenshots), let episode = work.plus[.episode] as? EpisodeStop, episode.mode == .browser {
+            episode.suspend()
+        }
         app.toolbox.syncModules()
     }
     func running(_ m: PartnerModule) -> String? {
@@ -411,7 +414,7 @@ private struct ModulePanel: View {
                 VStack(spacing: 8) {
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(Color.lpMuted)
-                        TextField(manager.newOnly ? "搜索 4 项新功能" : "搜索全部模块和工具", text: $manager.filter)
+                        TextField(manager.newOnly ? "搜索 8 项新功能" : "搜索全部模块和工具", text: $manager.filter)
                             .textFieldStyle(.plain)
                         if !manager.filter.isEmpty {
                             Button {
@@ -432,7 +435,7 @@ private struct ModulePanel: View {
         }.padding(19)
     }
     private var guidance: String {
-        manager.newOnly ? "开启后，点「打开」开始使用。使用相机时需另行启动取景。" : "停用会释放对应窗口和快捷键，保留设置。本页每 3 秒刷新主进程内存和模块状态。"
+        manager.newOnly ? "开启后，点「打开」开始使用。相机、播放器和局域网均需另行启动。" : "停用会释放对应窗口和快捷键，保留设置。本页每 3 秒刷新主进程内存和模块状态。"
     }
     private func category(_ section: ModuleArea?, recent: Bool = false) -> some View {
         let chosen = manager.newOnly == recent && manager.area == section && (manager.filter.isEmpty || recent)
@@ -445,7 +448,7 @@ private struct ModulePanel: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: recent ? "sparkles" : section?.symbol ?? "square.grid.2x2").frame(width: 17)
-                Text(recent ? "4.1 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
+                Text(recent ? "4.2 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
                 Spacer(minLength: 1)
                 Text("\(modules.count)").font(.caption.monospacedDigit())
             }.padding(.horizontal, 10).frame(height: 36)
@@ -460,7 +463,8 @@ private struct ModulePanel: View {
     }
     private static let regular = ModuleArea.allCases.map { Section(id: $0.rawValue, modules: $0.modules) }
     private static let recent = [
-        ("4.1", "截图、识别与价格")
+        ("4.1", "截图、识别与价格"),
+        ("4.2", "等待与播放控制"),
     ].map { version, label in
         Section(
             id: version + "  ·  " + label, modules: PartnerModule.additions.filter { $0.introduced == version })

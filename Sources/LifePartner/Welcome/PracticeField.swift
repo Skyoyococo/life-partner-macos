@@ -229,7 +229,7 @@ import BuddyCore
         }
         text("Life Partner", NSRect(x: 28, y: 45, width: 184, height: 31), 21, .bold, .ink)
         text(
-            app.preview ? "4.1  /  临时预览" : "4.1", NSRect(x: 180, y: 46, width: 127, height: 30),
+            app.preview ? "4.2  /  临时预览" : "4.2", NSRect(x: 180, y: 46, width: 127, height: 30),
             12, .semibold, NSColor(0x285A49), .right)
         if ring == nil {
             QingBrand.draw(mascot, art: portrait)

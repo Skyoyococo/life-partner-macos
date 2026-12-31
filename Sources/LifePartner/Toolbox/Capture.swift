@@ -59,6 +59,33 @@ final class Capture: NSObject {
 
     /// A one-shot consumer uses the same picker and permission path as the editor.
     /// Cancellation restores the invoking window without accidentally opening a normal editor.
+    // Reuse only the rubber-band overlay for AX picking. No pixels, recording
+    // permission, fallback desktop clicks or handoff to the screenshot editor.
+    private var pickingControl = false
+    func selectControl(hiding panel: NSWindow?, completion: @escaping (CGPoint?) -> Void) -> Bool {
+        guard !capturing, NSApp.modalWindow == nil else { return false }
+        panel?.orderOut(nil)
+        capturing = true
+        pickingControl = true
+        activity(true)
+        picker = RegionPicker(hint: "框选播放器按钮 · 将按钮放在框的中心 · Esc 取消") { [weak self, weak panel] choice in
+            guard let self else { return }
+            picker = nil
+            pickingControl = false
+            finishCapture()
+            let point: CGPoint?
+            if case .region(let display, let r) = choice {
+                let bounds = CGDisplayBounds(display)
+                point = CGPoint(x: bounds.minX + r.midX, y: bounds.minY + r.midY)
+            } else {
+                point = nil
+            }
+            completion(point)
+            if let panel, panel.contentView != nil { panel.makeKeyAndOrderFront(nil) }
+        }
+        return true
+    }
+    func cancelControl() { if pickingControl { picker?.finish(.cancel) } }
     private var handoff: ((CGImage?, RegionSource?) -> Void)?
     func frame(for label: String, hiding window: NSWindow?, _ consume: @escaping (CGImage?, RegionSource?) -> Void)
     {

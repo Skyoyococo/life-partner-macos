@@ -10,11 +10,12 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
     case dropWheel, appWheel, mouseWheel, attachment, inputRules, drawer, awake
     case volume, player, reading, countdown, quickLog, dictation
     case windowMagic, fileUse, quota, macStatus
-    case requests, tutorial, timePrice, cameraScan
+    case requests, tutorial, timePrice, cameraScan, groupWait, episode, musicFocus, moveButton
     public var id: String { rawValue }
     public var introduced: String? {
         switch self {
         case .requests, .tutorial, .timePrice, .cameraScan: "4.1"
+        case .groupWait, .episode, .musicFocus, .moveButton: "4.2"
         default: nil
         }
     }
@@ -25,6 +26,7 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
         case .requests: .screenshots
         case .tutorial: .screenshots
         case .timePrice: .earnings
+        case .moveButton: .phone
         case .attachment: .screenshots
         case .awake: .duty
         case .volume: .pet
@@ -44,6 +46,10 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
         case .tutorial: "图文教程"
         case .timePrice: "时间价签"
         case .cameraScan: "手机举屏识别"
+        case .groupWait: "组合等待"
+        case .episode: "看完这一集"
+        case .musicFocus: "媒体协调"
+        case .moveButton: "按钮搬家"
         case .windowMagic: "小青窗口魔法"
         case .fileUse: "文件占用查询"
         case .macStatus: "Mac 系统状态"
@@ -93,7 +99,7 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
     public static func owner(of id: String) -> Self? {
         switch id {
         case "modules": return nil
-        case "requests", "tutorial", "timePrice", "cameraScan":
+        case "requests", "tutorial", "timePrice", "cameraScan", "groupWait", "episode", "musicFocus", "moveButton":
             return Self(rawValue: id)
         case "windowMagic", "magicSettings": return .windowMagic
         case "fileUse": return .fileUse
@@ -146,10 +152,7 @@ public struct ModulePolicy: Equatable, Sendable {
     // Reserve the remaining switches in this rollout as off. Older catalogs
     // ignore unknown IDs, so an upgrade retains the user's existing choices.
     public var stored: [String] {
-        let reserved = [
-            "groupWait", "episode", "musicFocus", "moveButton", "solutions", "contextAlerts", "carryOver",
-            "growth", "visits", "shareSetup",
-        ]
+        let reserved = ["solutions", "contextAlerts", "carryOver", "growth", "visits", "shareSetup"]
         return (disabled.map(\.rawValue) + reserved).sorted()
     }
     public mutating func set(_ module: PartnerModule, enabled: Bool) {

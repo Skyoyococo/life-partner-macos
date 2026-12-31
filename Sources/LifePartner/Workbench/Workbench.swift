@@ -280,6 +280,8 @@ import SwiftUI
                 self?.plus.suspend()
                 self?.reader.stop()
                 self?.quickLog.voice.cancel()
+            } else {
+                self?.plus.resumeContext()
             }
             self?.resting($0)
             self?.drawer.visibility()

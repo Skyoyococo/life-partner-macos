@@ -21,6 +21,7 @@ extension CompanionSession {
 @MainActor final class Companions: NSObject {
     unowned let work: Workbench
     private var visibleReminder: PartnerModule?
+    private var pendingWait: String?
     private var sessions: [PartnerModule: any CompanionSession] = [:]
     var app: AppDelegate { work.app }
     init(_ work: Workbench) { self.work = work }
@@ -31,6 +32,10 @@ extension CompanionSession {
             (.tutorial, .screen, "list.number"),
             (.timePrice, .office, "tag"),
             (.cameraScan, .office, "viewfinder"),
+            (.groupWait, .office, "checklist"),
+            (.episode, .office, "moon.zzz"),
+            (.musicFocus, .office, "music.note.tv"),
+            (.moveButton, .office, "rectangle.portrait.and.arrow.right"),
         ]
         let titles: [ToolScope: String] = [.screen: "截图创作", .office: "小青帮手"]
         return ToolScope.allCases.compactMap { scope in
@@ -49,6 +54,10 @@ extension CompanionSession {
         case .tutorial: BriefStudio(work, tutorial: true)
         case .timePrice: TimePrice(work)
         case .cameraScan: CameraScan(work)
+        case .groupWait: GroupWait(work)
+        case .episode: EpisodeStop(work)
+        case .musicFocus: MusicFocus(work)
+        case .moveButton: ButtonShelf(work)
         default: nil
         }
     }
@@ -76,6 +85,7 @@ extension CompanionSession {
                     resumeSaved(m)
                 } else {
                     dismissNotice(from: m)
+                    if m == .groupWait { pendingWait = nil }
                     sessions.removeValue(forKey: m)?.stop()
                 }
             }
@@ -88,15 +98,39 @@ extension CompanionSession {
         ] {
             center.addObserver(self, selector: #selector(suspend), name: name, object: nil)
         }
+        for name in [
+            NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification,
+            NSWorkspace.screensDidWakeNotification,
+        ] {
+            center.addObserver(self, selector: #selector(resumeContext), name: name, object: nil)
+        }
     }
     private func resumeSaved(_ m: PartnerModule) {
         if m == .timePrice, work.defaults?.data(forKey: TimePrice.key) != nil {
             (resolve(m) as? TimePrice)?.schedule()
         }
     }
+    @objc func resumeContext() {
+        guard !app.deskGuard.active, !work.rest.sleeping else { return }
+        deliverWaitIfReady()
+    }
+    private var blocked: Bool { app.deskGuard.active || app.pet.capturing || app.pet.temporarilyHidden }
+    func deliverWaitIfReady() {
+        guard let text = pendingWait, !blocked else { return }
+        pendingWait = nil
+        notify(text, from: .groupWait)
+    }
     func notify(_ text: String, from module: PartnerModule) {
         guard app.modules.allows(module) else { return }
+        if module == .groupWait {
+            // Just the last aggregate outcome, never the monitored pixels or a task title.
+            pendingWait = blocked ? String(text.prefix(140)) : nil
+            if blocked { return }
+        }
         guard !app.deskGuard.active, !app.pet.capturing, !work.rest.deferMessage(text) else { return }
+        if app.pet.settings.enabled && (module == .groupWait || module == .episode) {
+            app.pet.summon(at: NSEvent.mouseLocation)
+        }
         visibleReminder = module
         let notice = WatchNotice(
             text, image: nil, source: module.title, close: { [weak self] in self?.dismissMessage() })
@@ -117,6 +151,7 @@ extension CompanionSession {
         for session in Array(sessions.values) { session.suspend() }
     }
     func shutdown() {
+        pendingWait = nil
         dismissMessage()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         for session in Array(sessions.values) { session.stop() }
@@ -140,6 +175,8 @@ extension CompanionSession {
 }
 
 extension Workbench {
+    var buttons: ButtonShelf? { plus[.moveButton] as? ButtonShelf }
+    var grouped: GroupWait? { plus[.groupWait] as? GroupWait }
     func expenseDraft(_ cents: Int) {
         guard app.modules.allows(.quickLog) else {
             app.modules.show("quickLog")

@@ -249,7 +249,9 @@ extension Workbench {
 /// Only press an unambiguous pause button in the foreground player. In particular,
 /// do not toggle the system play key when the state is unknown.
 @MainActor enum ForegroundPlayer {
-    static func pause(_ application: NSRunningApplication?, resume: Bool = false) -> Bool {
+    static func pause(_ application: NSRunningApplication?, resume: Bool = false, boundTo: AXUIElement? = nil)
+        -> Bool
+    {
         guard let application, application.processIdentifier != getpid(), AXIsProcessTrusted(),
             application == NSWorkspace.shared.frontmostApplication,
             let bundle = application.bundleIdentifier,
@@ -269,6 +271,7 @@ extension Workbench {
         guard let win = read(app, kAXFocusedWindowAttribute), CFGetTypeID(win) == AXUIElementGetTypeID() else {
             return false
         }
+        if let boundTo, !CFEqual(boundTo, win) { return false }
         var elements = [win as! AXUIElement]
         var matches = [AXUIElement]()
         var i = 0
@@ -294,6 +297,11 @@ extension Workbench {
         }
         guard matches.count == 1, i == elements.count, application == NSWorkspace.shared.frontmostApplication
         else { return false }
+        if let boundTo, let current = TargetInput.element(app, kAXFocusedWindowAttribute) {
+            guard CFEqual(current, boundTo) else { return false }
+        } else if boundTo != nil {
+            return false
+        }
         return AXUIElementPerformAction(matches[0], kAXPressAction as CFString) == .success
     }
 }

@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private var layoutDefaults: UserDefaults?
     private let layoutKey = FirstLaunch.layoutKey
     private(set) var welcome: DeskPanel?
-    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview41"
+    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview42"
     private(set) var window: NSWindow?
     private(set) var dashboard: Dashboard?
     private(set) var packs = PackList()
@@ -55,13 +55,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                     }
                 #endif
                 if preview {
-                    // A second copy for reviewing 4.1 alongside an installed app. No login item,
+                    // A second copy for reviewing 4.2 alongside an installed app. No login item,
                     // WidgetKit writes, shared defaults, production ledger or global hotkey registration.
                     ledger = try Ledger(path: ":memory:")
                     try setup(temporary: true)
                     pet.apply(PetSettings())
                     modules.use(.light, replaceTiles: true, firstRun: true)
-                    statusItem.button?.toolTip = "Life Partner 4.1 · 临时预览"
+                    statusItem.button?.toolTip = "Life Partner 4.2 · 临时预览"
                     showWelcome(firstRun: true)
                     if CommandLine.arguments.contains("--verify-preview") {
                         let ok =
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                             && quickLayout.visible == WorkspacePreset.light.tiles
                         if !ok { exit(1) }
                         welcome?.close()
-                        print("PASS isolated 4.1 preview, starter layout, art and private storage")
+                        print("PASS isolated 4.2 preview, starter layout, art and private storage")
                         NSApp.terminate(nil)
                     }
                     return
@@ -207,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
             }
             if !active {
                 self?.workbench.interruptions.rearm()
+                self?.workbench.plus.resumeContext()
             }
             self?.clipboard.close()
             self?.clipboard.suspended = active || self?.workbench.routines.clipboardPaused == true
@@ -395,7 +396,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         let panel = DeskPanel(
             contentRect: content.bounds,
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        panel.title = preview ? "Life Partner 4.1 · 临时预览" : "欢迎使用 Life Partner"
+        panel.title = preview ? "Life Partner 4.2 · 临时预览" : "欢迎使用 Life Partner"
         panel.titleVisibility = .hidden
         panel.appearance = NSAppearance(named: .aqua)
         panel.titlebarAppearsTransparent = true
@@ -672,12 +673,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     func options(from button: NSView) {
         let menu = NSMenu()
         if preview {
-            menu.addItem(withTitle: "4.1 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "4.2 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
         }
         menu.addItem(withTitle: "自定义快记面板…", action: #selector(customizeQuickPanel), keyEquivalent: "").target =
             self
         menu.addItem(.separator())
-        menu.addItem(CommandItem("4.1 新功能…") { [weak self] in self?.modules.showNew() })
+        menu.addItem(CommandItem("4.2 新功能…") { [weak self] in self?.modules.showNew() })
         menu.addItem(CommandItem("模块管理与资源占用…") { [weak self] in self?.modules.show() })
         menu.addItem(CommandItem("选择预设与上手练习…") { [weak self] in self?.showWelcome() })
         if modules.allows(.pet) {

@@ -27,7 +27,9 @@ struct PhonePairView: View {
                 }.frame(minWidth: 279, idealWidth: 307, maxWidth: 325)
                 VStack(alignment: .leading, spacing: 9) {
                     HStack {
-                        Text("本次允许 · \(bridge.permissions.count)/\(PhoneAccess.allCases.count)").font(
+                        Text(
+                            "本次允许 · \(bridge.permissions.count)/\(PhoneAccess.allCases.filter(bridge.available).count)"
+                        ).font(
                             .system(size: 15, weight: .semibold))
                         Spacer()
                         Text("断开后重置").font(.caption).foregroundStyle(Color.lpMuted)
@@ -48,6 +50,10 @@ struct PhonePairView: View {
                                             get: { bridge.permissions.contains(p) }, set: { bridge.permit(p, $0) })
                                     ).labelsHidden().toggleStyle(.switch).controlSize(.small)
                                 }.padding(.vertical, 3)
+                                if p == .buttons {
+                                    Button("选择播放器按钮…") { bridge.work.plus.open(.moveButton) }.buttonStyle(
+                                        .borderless)
+                                }
                                 if p == .adaptive {
                                     Button("选择跟随的应用类型…") { bridge.openAdaptive() }.buttonStyle(.borderless)
                                 }
@@ -58,7 +64,7 @@ struct PhonePairView: View {
                     .scrollIndicators(.visible)
                     if (bridge.permissions.contains(.media) || bridge.permissions.contains(.reading)
                         || bridge.permissions.contains(.pointer)
-                        || bridge.permissions.contains(.adaptive))
+                        || bridge.permissions.contains(.buttons) || bridge.permissions.contains(.adaptive))
                         && !CGPreflightPostEventAccess()
                     {
                         Button("前往辅助功能设置…") {

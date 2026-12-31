@@ -109,6 +109,7 @@ import SwiftUI
         }
     }
     func stop() {
+        if running { work.grouped?.signal(.download, ok: false) }
         epoch = UUID()
         source?.cancel()
         source = nil
@@ -198,6 +199,7 @@ import SwiftUI
         let added = Set(batch.map(\.url))
         arrivals = Array((sorted + arrivals.filter { !added.contains($0.url) }).prefix(40))
         message = "最近收到 \(batch.count) 个文件。本次监听最多显示 40 项。"
+        if work.grouped?.arrival(sorted.map { $0.url.lastPathComponent }) == true { return }
         guard bubble, !app.deskGuard.active, !app.pet.temporarilyHidden, !app.pet.capturing,
             !work.rest.deferMessage("收到了 \(batch.count) 个文件")
         else { return }

@@ -48,11 +48,12 @@ final class DesktopPet: NSObject {
     let quota = FloatingNotice()
     let delivery = FloatingNotice()
     let checkpoint = FloatingNotice()
+    let guest = FloatingNotice()
     let companion = FloatingNotice()
     private var water: FloatingNotice { app.reminders.notice }
     private var goal: FloatingNotice { app.smokingGoal.notice }
     private var notices: [FloatingNotice] {
-        [water, goal, watcher, assignment, quota, delivery, checkpoint, companion, greeting]
+        [water, goal, watcher, assignment, quota, delivery, checkpoint, guest, companion, greeting]
     }
 
     init(_ app: AppDelegate, defaults: UserDefaults?, library: URL?) {
@@ -192,6 +193,7 @@ final class DesktopPet: NSObject {
             }
         }
         app.workbench?.activity.petEnabled = panel != nil && !temporarilyHidden
+        app.workbench?.growth?.attach()
         save()
         arrange()
     }
@@ -278,6 +280,9 @@ final class DesktopPet: NSObject {
             panel?.orderOut(nil)
         } else if let panel {
             panel.orderFrontRegardless()
+            // stop() released the ornament while the pet was hidden. The clock
+            // or even the day may have changed during a long guard session.
+            app.workbench?.growth?.refresh()
             view?.updateAnimation()
         }
         arrange()
@@ -362,7 +367,7 @@ final class DesktopPet: NSObject {
     private func arrange() {
         let attached = [
             (water, settings.water), (goal, settings.goal), (watcher, true), (assignment, true), (delivery, true),
-            (checkpoint, true), (companion, true), (quota, true), (greeting, true),
+            (checkpoint, true), (guest, true), (companion, true), (quota, true), (greeting, true),
         ]
         let stack = attached.filter { $0.0.panel != nil && $0.1 && panel != nil }
         let height = stack.reduce(CGFloat.zero) { $0 + ($1.0.body?.frame.height ?? 0) + 15 }
@@ -460,6 +465,12 @@ extension DesktopPet {
         }
         if temporarilyHidden {
             menu.addItem(CommandItem("恢复桌宠和个人面板") { [weak self] in self?.app.workbench.routines.restore() })
+        }
+        if app.modules.allows(.growth) {
+            menu.addItem(CommandItem("小青养成…") { [weak self] in self?.app.workbench.plus.open(.growth) })
+        }
+        if app.modules.allows(.visits) {
+            menu.addItem(CommandItem("桌宠串门…") { [weak self] in self?.app.workbench.plus.open(.visits) })
         }
         if app.modules.allows(.duty) {
             menu.addItem(CommandItem("小青值班…") { [weak self] in self?.app.toolbox.run("duty") })

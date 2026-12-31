@@ -240,7 +240,7 @@
         w.windows.close("modules")
         await wait(420)
         precondition(modulePanel == nil && app.welcome == nil && w.windows.panels.isEmpty)
-        print("PASS 4.3 starter profiles, opt-in confirmation, preset migration, ring, mock drag, editor, cleanup")
+        print("PASS 5.0 starter profiles, opt-in confirmation, preset migration, ring, mock drag, editor, cleanup")
         await testMacStatus(app, snapshot: snapshot)
     }
 #endif

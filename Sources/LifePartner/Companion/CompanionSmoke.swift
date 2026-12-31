@@ -33,7 +33,7 @@
         precondition(FirstLaunch.seedIfNew(hasLedger: false, defaults: defaults))
         let fresh = ModuleManager(app, defaults: defaults)
         precondition(fresh.policy == WorkspacePreset.light.policy)
-        print("PASS 4.3 new install, upgrade from full/custom, next launch and unchanged keys / layout")
+        print("PASS 5.0 new install, upgrade from full/custom, next launch and unchanged keys / layout")
     }
 
     @MainActor func testCompanions(_ app: AppDelegate, snapshot: (NSView, String) -> Void) async {
@@ -44,7 +44,7 @@
         checkModuleUpgrade(app)
         m.newOnly = true
         precondition(m.matches() == Set(PartnerModule.additions))
-        precondition(m.matches(activeOnly: [.pet, .requests, .cameraScan]) == [.requests, .cameraScan])
+        precondition(m.matches(activeOnly: [.pet, .growth, .carryOver]) == [.growth, .carryOver])
         m.filter = "圈图提需求"
         precondition(m.matches() == [.requests])
         m.filter = ""
@@ -158,12 +158,12 @@
         m.set(.receipt, enabled: true)
         if ProcessInfo.processInfo.environment["LP_FAST"] != "1" {
             let camera = w.plus.resolve(.cameraScan) as! CameraScan
-            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 4.3")
+            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 5.0")
             camera.accept(fixture, source: nil)
             for _ in 0..<960 where camera.recognizing { try? await Task.sleep(for: .milliseconds(75)) }
             precondition(
                 !camera.running && !camera.recognizing && camera.frame == nil
-                    && camera.codes == ["Life Partner 4.3"] && camera.reading.prices.contains(3900),
+                    && camera.codes == ["Life Partner 5.0"] && camera.reading.prices.contains(3900),
                 camera.message + " / " + camera.output)
             await shot(.cameraScan)
             w.windows.close("cameraScan")
@@ -341,12 +341,125 @@
         precondition(w.plus[.carryOver] == nil && w.windows["carryOver"] == nil)
         m.set(.carryOver, enabled: true)
         print("PASS 4.3 opt-in case, private clip history, flattened pins and watch draft")
+        let growth = w.plus.resolve(.growth) as! Growth
+        growth.show()
+        growth.change { $0.celebrate = false }
+        try! app.storeRecord(Entry(kind: .water, date: Date()))
+        precondition(growth.state.unlocked(.flower))
+        app.language.library.usage(.review, 1)
+        precondition(growth.state.unlocked(.book))
+        var done = PaySettings()
+        done.plan.amount = 10000
+        done.goals = [WishGoal(title: "耳机", price: 100, saved: 100)]
+        try! w.earnings.save(done)
+        precondition(growth.state.unlocked(.star))
+        for item in PetLook.allCases where item != .automatic && item != .plain {
+            precondition(QingWardrobe.ornament(item)?.width == 312)
+        }
+        growth.change { $0.choice = .flower }
+        await shot(.growth)
+        // An expensive decode slows only the following idle frame, then recovers.
+        precondition(PetView.idleDelay(drawTime: 0.002, interval: 1.0 / 12) == nil)
+        precondition(PetView.idleDelay(drawTime: 0.02, interval: 1.0 / 12) == 0.25)
+        precondition(PetView.idleDelay(drawTime: 1.0, interval: 1.0 / 12) == 0.4)
+        precondition(PetView.idleDelay(drawTime: 1.0, interval: 0.5) == nil)
+        let savedPet = app.pet.settings
+        app.pet.apply(PetSettings(animate: false))
+        precondition(app.pet.view?.costume == .flower)
+        app.pet.setCapturing(true)
+        precondition(app.pet.view?.costume == nil)
+        app.pet.setTemporarilyHidden(true)
+        app.pet.setCapturing(false)
+        precondition(app.pet.view?.costume == nil)
+        app.pet.setTemporarilyHidden(false)
+        precondition(app.pet.view?.costume == .flower)
+        app.pet.setGuarding(true)
+        app.pet.setGuarding(false)
+        precondition(app.pet.view?.costume == .flower)
+        app.pet.apply(PetSettings(character: "duck", animate: false))
+        precondition(app.pet.view?.costume == nil)
+        app.pet.apply(PetSettings(animate: false))
+        precondition(app.pet.view?.costume == .flower)
+        m.set(.growth, enabled: false)
+        precondition(w.plus[.growth] == nil && w.windows["growth"] == nil && app.pet.view?.costume == nil)
+        app.pet.apply(savedPet)
+        m.set(.growth, enabled: true)
+        print("PASS 5.0 life, review and wish wardrobe hooks, six ornaments")
+        await VisitLink.exerciseLoopback()
+        let visits = w.plus.resolve(.visits) as! PetVisits
+        visits.show()
+        visits.practice()
+        visits.send(.accept)
+        precondition(visits.conversation.linked)
+        visits.send(.coffee)
+        visits.send(.lunch)
+        visits.send(.rice)
+        precondition(visits.conversation.myVote == .rice && visits.conversation.peerVote == .noodles)
+        visits.send(.inviteBreak)
+        precondition(visits.conversation.breaking)
+        await shot(.visits)
+        visits.back()
+        precondition(!visits.conversation.breaking && visits.restingUntil == nil && visits.conversation.linked)
+        m.set(.visits, enabled: false)
+        precondition(w.plus[.visits] == nil && visits.until == nil && app.pet.guest.panel == nil)
+        m.set(.visits, enabled: true)
+        print("PASS 5.0 explicit consent, meal, break, guest cards and visit cleanup")
+        let setup = w.plus.resolve(.shareSetup) as! SetupExchange
+        setup.show()
+        let allTools = app.toolbox.staticTools
+        let original = setup.current()
+        let saved = try! original.keeping(original.parts).encoded(tools: allTools)
+        for sample in SetupExample.allCases {
+            setup.example(sample)
+            precondition(
+                setup.importing && setup.selected.isEmpty && setup.source == sample.rawValue, setup.message)
+        }
+        setup.example(.design)
+        setup.selected = setup.file.parts
+        await shot(.shareSetup)
+        precondition(setup.problem() == nil && setup.summary().contains(where: \.different))
+        setup.apply { _ in false }
+        precondition(setup.current() == original)
+        setup.apply { _ in true }
+        precondition(
+            w.ring.layout.slots.contains("requests") && app.pet.settings.single == "requests", setup.message)
+        var incoming = SetupFile()
+        incoming.modules = ["cameraScan": false]
+        incoming.keys = ["note": SetupKey("S", 6144)]
+        try! setup.importSetup(incoming.encoded(tools: allTools))
+        setup.selected = setup.file.parts
+        precondition(setup.problem() != nil)
+        setup.apply { _ in true }
+        precondition(m.allows(.cameraScan))
+        incoming.keys = ["note": SetupKey("N", 6144)]
+        incoming.tiles = ["tool.note", "tool.area"]
+        incoming.overrides = ["com.apple.Safari": [2: "area"]]
+        try! setup.importSetup(incoming.encoded(tools: allTools))
+        setup.selected = setup.file.parts
+        setup.apply { _ in true }
+        precondition(
+            !m.allows(.cameraScan) && app.toolbox.title("note") == "⌃⌥N"
+                && app.quickLayout.stored == incoming.tiles, setup.message)
+        precondition(w.ring.overrides.rules["com.apple.Safari"]?.tools[2] == "area")
+        try! setup.importSetup(saved)
+        setup.selected = setup.file.parts
+        setup.apply { _ in true }
+        precondition(
+            m.allows(.cameraScan) && app.pet.settings.single == original.actions?.single
+                && w.ring.layout == original.ring)
+        precondition(app.toolbox.assign(nil, to: "note") == nil)
+        w.ring.modify { $0.rules.removeValue(forKey: "com.apple.Safari") }
+        precondition(setup.current() == original)
+        m.set(.shareSetup, enabled: false)
+        precondition(w.plus[.shareSetup] == nil && w.windows["shareSetup"] == nil && setup.loaded == nil)
+        m.set(.shareSetup, enabled: true)
+        print("PASS 5.0 five profiles, import diff, cancellation, shortcut collision, partial merge and cleanup")
         m.showNew()
         try? await Task.sleep(for: .milliseconds(220))
         precondition(m.matches() == Set(PartnerModule.additions))
         snapshot(w.windows["modules"]!.contentView!, "50-overview")
-        let instructions = UsageTip(.requests)
-        precondition(String(instructions.instructions.characters).contains("验收"))
+        let instructions = UsageTip(.growth)
+        precondition(String(instructions.instructions.characters).contains("晴天帽"))
         let tip = w.windows.present("guideTest", "本地帮助", 500, 420) { instructions }
         try? await Task.sleep(for: .milliseconds(160))
         snapshot(tip.contentView!, "50-help")

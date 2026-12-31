@@ -1,6 +1,6 @@
 import AppKit
 
-if CommandLine.arguments.contains("--verify-preview") && Bundle.main.bundleIdentifier != "local.wkbuddy.preview43" {
+if CommandLine.arguments.contains("--verify-preview") && Bundle.main.bundleIdentifier != "local.wkbuddy.preview5" {
     exit(64)
 }
 if CommandLine.arguments == [CommandLine.arguments[0], "--caption-ocr"] {

@@ -258,6 +258,7 @@ import SwiftUI
         plus.connect()
         app.language.library.usage = { [weak self] m, n in
             self?.activity.count(m, by: n)
+            if m == .review && n > 0 { self?.growth?.review() }
         }
         capture.measured = { [weak self] id, rect in self?.ruler(id, rect: rect) }
         capture.imageTool = { [weak self] kind, image in

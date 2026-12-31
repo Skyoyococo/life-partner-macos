@@ -8,6 +8,36 @@ final class PetView: CanvasView {
     private var tiles: [Int: CGImage] = [:]
     private var timer: Timer?
     private var idleLayer: CALayer?
+    private var wardrobe: CALayer?
+    var costume: PetLook? {
+        didSet {
+            guard costume != oldValue else { return }
+            wardrobe?.removeFromSuperlayer()
+            wardrobe = nil
+            guard let costume, let art = QingWardrobe.ornament(costume) else { return }
+            wantsLayer = true
+            let ornament = CALayer()
+            ornament.contents = art
+            ornament.contentsGravity = .resizeAspect
+            ornament.zPosition = 2
+            ornament.frame = bounds
+            layer?.addSublayer(ornament)
+            wardrobe = ornament
+            placeCostume()
+        }
+    }
+    override func layout() {
+        super.layout()
+        placeCostume()
+    }
+    private func placeCostume() {
+        guard let wardrobe else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        wardrobe.frame = bounds
+        wardrobe.isHidden = job != nil || hoveringDrop || dragging || tapStart != nil
+        CATransaction.commit()
+    }
     private var displayedFrame: Int?
     weak var ring: ToolRing?
     private var pressed: (point: NSPoint, origin: NSPoint)?
@@ -218,6 +248,7 @@ final class PetView: CanvasView {
         hoveringDrop = false
         interruptPress()
         cancelClick()
+        costume = nil
         removeIdleFrame()
         timer?.invalidate()
         timer = nil
@@ -266,6 +297,7 @@ final class PetView: CanvasView {
         return true
     }
     func updateAnimation() {
+        placeCostume()
         removeIdleFrame()
         timer?.invalidate()
         timer = nil

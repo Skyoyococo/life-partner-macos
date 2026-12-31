@@ -38,7 +38,7 @@ import Testing
     #expect(!BriefCopy.markdown("![x](file)").hasPrefix("!["))
 }
 @Test func additionsHaveOneModuleAndStableParents() {
-    #expect(PartnerModule.additions.count == 11)
+    #expect(PartnerModule.additions.count == 14)
     for m in PartnerModule.additions {
         #expect(PartnerModule.owner(of: m.rawValue) == m)
         var p = ModulePolicy()
@@ -51,19 +51,5 @@ import Testing
         p.set(m, enabled: false)
         #expect(!p.allows(tool: m.rawValue))
     }
-    #expect(WorkspacePreset.allCases.map { $0.modules.count } == [10, 36, 18, 55])
-}
-
-@Test func upgradesKeepActiveChoicesAndFutureToolsOff() {
-    let laterIDs = Set(["growth", "visits", "shareSetup"])
-    for preset in WorkspacePreset.allCases {
-        var custom = preset.policy
-        custom.set(.cameraScan, enabled: true)
-        custom.set(.tutorial, enabled: false)
-        let saved = custom.stored
-        #expect(laterIDs.isSubset(of: saved))
-        #expect(ModulePolicy(stored: saved) == custom)
-        #expect(ModulePolicy(stored: saved).allows(.cameraScan))
-        #expect(!ModulePolicy(stored: saved).allows(.tutorial))
-    }
+    #expect(WorkspacePreset.allCases.map { $0.modules.count } == [10, 37, 19, 58])
 }

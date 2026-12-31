@@ -14,7 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     private var layoutDefaults: UserDefaults?
     private let layoutKey = FirstLaunch.layoutKey
     private(set) var welcome: DeskPanel?
-    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview43"
+    let preview = Bundle.main.bundleIdentifier == "local.wkbuddy.preview5"
     private(set) var window: NSWindow?
     private(set) var dashboard: Dashboard?
     private(set) var packs = PackList()
@@ -55,13 +55,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                     }
                 #endif
                 if preview {
-                    // A second copy for reviewing 4.3 alongside an installed app. No login item,
+                    // A second copy for reviewing 5.0 alongside an installed app. No login item,
                     // WidgetKit writes, shared defaults, production ledger or global hotkey registration.
                     ledger = try Ledger(path: ":memory:")
                     try setup(temporary: true)
                     pet.apply(PetSettings())
                     modules.use(.light, replaceTiles: true, firstRun: true)
-                    statusItem.button?.toolTip = "Life Partner 4.3 · 临时预览"
+                    statusItem.button?.toolTip = "Life Partner 5 · 临时预览"
                     showWelcome(firstRun: true)
                     if CommandLine.arguments.contains("--verify-preview") {
                         let ok =
@@ -74,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
                             && quickLayout.visible == WorkspacePreset.light.tiles
                         if !ok { exit(1) }
                         welcome?.close()
-                        print("PASS isolated 4.3 preview, starter layout, art and private storage")
+                        print("PASS isolated 5.0 preview, starter layout, art and private storage")
                         NSApp.terminate(nil)
                     }
                     return
@@ -396,7 +396,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         let panel = DeskPanel(
             contentRect: content.bounds,
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        panel.title = preview ? "Life Partner 4.3 · 临时预览" : "欢迎使用 Life Partner"
+        panel.title = preview ? "Life Partner 5 · 临时预览" : "欢迎使用 Life Partner"
         panel.titleVisibility = .hidden
         panel.appearance = NSAppearance(named: .aqua)
         panel.titlebarAppearsTransparent = true
@@ -540,6 +540,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     }
 
     @objc func refresh() {
+        workbench?.growth?.refresh()
         widgetSync?.publish(ledger)
         do {
             try desktop?.refresh()
@@ -627,6 +628,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         recorded(batch, changed: Set(retimed.map(\.id)))
     }
     private func recorded(_ entries: [Entry], changed: Set<UUID>) {
+        if entries.contains(where: { $0.kind != .smoking }) { workbench.growth?.refresh(force: true) }
         if let latest = entries.filter({ $0.kind == .water }).map(\.date).max() { reminders.didDrink(at: latest) }
         refresh()
         var animated = Set<Kind>()
@@ -647,6 +649,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     func delete(_ entry: Entry) {
         do {
             try ledger.delete(entry.id)
+            workbench.growth?.refresh(force: true)
             refresh()
         } catch { showError(error) }
     }
@@ -666,6 +669,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
         finishPendingCount()
         do {
             try ledger.undo()
+            workbench.growth?.refresh(force: true)
             refresh()
         } catch { showError(error) }
     }
@@ -673,12 +677,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPo
     func options(from button: NSView) {
         let menu = NSMenu()
         if preview {
-            menu.addItem(withTitle: "4.3 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "5.0 临时预览 · 退出即清空", action: nil, keyEquivalent: "")
         }
         menu.addItem(withTitle: "自定义快记面板…", action: #selector(customizeQuickPanel), keyEquivalent: "").target =
             self
         menu.addItem(.separator())
-        menu.addItem(CommandItem("4.3 新功能…") { [weak self] in self?.modules.showNew() })
+        menu.addItem(CommandItem("5.0 新功能…") { [weak self] in self?.modules.showNew() })
         menu.addItem(CommandItem("模块管理与资源占用…") { [weak self] in self?.modules.show() })
         menu.addItem(CommandItem("选择预设与上手练习…") { [weak self] in self?.showWelcome() })
         if modules.allows(.pet) {

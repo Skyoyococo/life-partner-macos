@@ -277,8 +277,10 @@ final class Toolbox: NSObject {
         tool.run()
     }
 
-    private func register(_ key: ToolKey, for id: String) -> Bool {
-        guard allowed(id), let index = items.firstIndex(where: { $0.id == id }) else { return false }
+    private func register(_ key: ToolKey, for id: String, staging policy: ModulePolicy? = nil) -> Bool {
+        guard policy?.allows(tool: id) ?? allowed(id), let index = items.firstIndex(where: { $0.id == id }) else {
+            return false
+        }
         guard defaults != nil else { return true }
         if bindings[id] != nil && shortcuts[id] == key { return true }
         var next: EventHotKeyRef?
@@ -369,4 +371,57 @@ final class Toolbox: NSObject {
 
 extension Toolbox {
     var staticTools: Set<String> { Set(items.lazy.map(\.id).filter { !$0.hasPrefix("routine.") }) }
+    func savedBinding(_ id: String) -> ToolKey? { shortcuts[id] }
+    var portableBindings: [String: SetupKey] {
+        var result = [String: SetupKey]()
+        for id in staticTools where id != "guard" {
+            guard let value = shortcuts[id] else { continue }
+            let key = SetupKey(value.letter, value.modifiers)
+            if key.code == Int(value.code) { result[id] = key }
+        }
+        return result
+    }
+    func conflict(_ edits: [String: ToolKey]) -> String? {
+        let combined = shortcuts.merging(edits, uniquingKeysWith: { _, value in value })
+        let ids = Set(items.map(\.id))
+        let labels = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.title) })
+        for id in edits.keys.sorted() {
+            guard let k = edits[id], ids.contains(id), id != "guard" else { return SetupIssue.binding.rawValue }
+            if let other = combined.first(where: {
+                $0.key != id && ids.contains($0.key) && $0.value.code == k.code
+                    && $0.value.modifiers == k.modifiers
+            }) {
+                return k.title + " 已分配给「" + (labels[other.key] ?? "其他工具") + "」，请先修改或取消导入快捷键。"
+            }
+        }
+        return nil
+    }
+    /// An enabled key is reserved before a policy transition can discard any
+    /// session. On failure, put all existing registrations back, including swaps.
+    func stageBindings(_ edits: [String: ToolKey], for policy: ModulePolicy) -> String? {
+        guard !edits.isEmpty else { return nil }
+        guard !guarding(), recordKey == nil, NSApp.modalWindow == nil else { return "请先完成快捷键设置或退出守护。" }
+        if let error = conflict(edits) { return error }
+        let changed = edits.filter { shortcuts[$0.key] != $0.value }
+        let old = Set(changed.keys.filter { bindings[$0] != nil })
+        func discard() {
+            for id in changed.keys {
+                holds[id] = nil
+                if let ref = bindings.removeValue(forKey: id) { UnregisterEventHotKey(ref) }
+            }
+        }
+        discard()
+        for (id, key) in changed where policy.allows(tool: id) {
+            guard register(key, for: id, staging: policy) else {
+                discard()
+                for prior in old {
+                    if let k = shortcuts[prior] { _ = register(k, for: prior) }
+                }
+                return key.title + " 被系统或其他应用占用，未应用配置。"
+            }
+        }
+        shortcuts.merge(changed, uniquingKeysWith: { _, next in next })
+        defaults?.set(try? JSONEncoder().encode(shortcuts), forKey: "toolShortcuts")
+        return nil
+    }
 }

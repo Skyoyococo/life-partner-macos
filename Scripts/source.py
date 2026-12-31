@@ -27,7 +27,7 @@ SCRIPTS = (
     "widget-check.sh",
 )
 NOTES = (
-    "Start.md", "Codex.md", "Features.md", "Manual.md", "Release.md", "QA-4.0.md", "Tools-4.3.md", "LittleQing.html",
+    "Start.md", "Codex.md", "Features.md", "Manual.md", "Release.md", "QA-4.0.md", "QA-5.0.md", "Tools-5.0.md", "LittleQing.html",
     *(kind + "-" + version + ".md" for kind in ("Tools", "QA") for version in ("2.0", "3.0", "3.1", "3.2")),
 )
 LINK = re.compile(r'(?:\]\(([^)]+)\)|(?:src|href)=["\x27]([^"\x27]+)["\x27])')

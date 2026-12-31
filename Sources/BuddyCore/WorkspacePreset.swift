@@ -23,7 +23,7 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
     }
     public var modules: [PartnerModule] {
         switch self {
-        case .companion: [.pet, .volume, .wheel, .appWheel, .mouseWheel, .pocket, .dropWheel]
+        case .companion: [.pet, .volume, .wheel, .appWheel, .mouseWheel, .pocket, .dropWheel, .growth, .visits]
         case .work:
             [
                 .macStatus, .windowMagic, .fileUse, .clipboard, .queue, .drawer, .downloads, .desk, .interruption,
@@ -41,7 +41,7 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
                 .phone, .adaptive, .player, .gestures, .audio, .guardDesk, .cameraScan, .episode, .musicFocus,
                 .moveButton,
             ]
-        case .automation: [.duty, .awake, .quota, .development, .routines, .countdown, .groupWait]
+        case .automation: [.duty, .awake, .quota, .development, .routines, .countdown, .groupWait, .shareSetup]
         }
     }
 }
@@ -83,9 +83,10 @@ public enum WorkspacePreset: String, CaseIterable, Identifiable, Sendable {
         case .office:
             return basics.union(ModuleArea.work.modules).union(ModuleArea.capture.modules).union([
                 .appWheel, .guardDesk, .audio, .duty, .quota, .development, .routines, .countdown, .groupWait,
+                .shareSetup,
             ])
         case .life:
-            return basics.union(ModuleArea.habits.modules)
+            return basics.union(ModuleArea.habits.modules).union([.growth])
         case .full:
             return Set(PartnerModule.allCases)
         }
@@ -150,6 +151,9 @@ extension PartnerModule {
         case .solutions: "把问题截图和解决办法配对，按相似报错找回"
         case .contextAlerts: "下次切到应用、打开指定文件或接入磁盘时提醒"
         case .carryOver: "重启前带走勾选的临时内容，恢复前逐项确认"
+        case .growth: "随日常记录解锁装扮和小动作，随时换装"
+        case .visits: "在可信局域网邀请同伴，碰杯、投票和相约休息"
+        case .shareSetup: "导出玩法，预览模块、轮盘、按键和桌宠动作的差异"
         case .pet: "召唤、换角色、休息与提醒气泡"
         case .volume: "在桌宠身上滚动以调节系统音量"
         case .wheel: "按住小青，滑向一个工具后松手"

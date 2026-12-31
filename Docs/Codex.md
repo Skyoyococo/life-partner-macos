@@ -66,10 +66,10 @@ git clone https://github.com/Skyoyococo/life-partner-macos.git
 | | 临时试用 | 需要长期使用 |
 | --- | --- | --- |
 | 文件名 | `Life Partner 预览.app` | `Life Partner.app` |
-| 应用标识 | `local.wkbuddy.preview43` | `local.wkbuddy.mac` |
+| 应用标识 | `local.wkbuddy.preview5` | `local.wkbuddy.mac` |
 | 记录与设置 | 退出清空，练习使用内置样例 | 保存到本机，升级沿用已有数据 |
 | 快捷键与集成 | 不注册全局按键，跳过守护、登录项、系统小组件和外部开发工具接入 | 启用相应模块后按需设置 |
-| 如何确认 | 菜单栏小青 →「···」顶部写有「4.3 临时预览」 | 核对实际打开的应用路径与标识 |
+| 如何确认 | 菜单栏小青 →「···」顶部写有「5.0 临时预览」 | 核对实际打开的应用路径与标识 |
 
 练习里的截图和拖放使用样例。主动点击复制、另存或使用练习区外的工具仍可能影响本机。安装 Life Partner 无需提供 API 密钥，也不用接入「小青值班」或「AI 额度管家」。
 
@@ -89,7 +89,7 @@ swift --version
 /usr/bin/python3 Scripts/source.py
 ```
 
-- 应用部署目标为 macOS 14。项目使用 Swift 6 工具链及兼容的 macOS SDK。4.3 在 Apple Silicon 上验证，其他架构尚未实测。完整预览验证需要已登录的图形桌面。
+- 应用部署目标为 macOS 14。项目使用 Swift 6 工具链及兼容的 macOS SDK。5.0 在 Apple Silicon 上验证，其他架构尚未实测。完整预览验证需要已登录的图形桌面。
 - 缺开发工具时，向用户说明安装内容。用户希望安装时可用 `xcode-select --install` 打开系统安装界面，完成后复查。已有 Xcode 时先核对当前选中的工具链。常规构建不需要 Node、Homebrew 或第三方 Swift 包。
 - 最后一项检查文件、版本和相对链接，应输出 `PASS source`。只在确认来源和文件内容后修复丢失的脚本执行位。若文件不全，请重新获取完整目录，避免改脚本跳过校验。
 
@@ -101,13 +101,13 @@ swift --version
 ./Scripts/release.sh
 ```
 
-1. 以成功退出和日志末尾的 `PASS local review` 为准。复制这一行给出的**实际应用路径**。第一次通常为 `dist/4.3.0/Life Partner 预览.app`，再次构建会新建带后缀的目录。不要猜最新目录。
+1. 以成功退出和日志末尾的 `PASS local review` 为准。复制这一行给出的**实际应用路径**。第一次通常为 `dist/5.0.0/Life Partner 预览.app`，再次构建会新建带后缀的目录。不要猜最新目录。
 2. 若用户只要构建，交付路径即可。要试用时，进入本次评审目录，执行下列命令。自检进程已退出，需要单独打开预览。
 
 ```sh
 (
     set -eu
-    test "$(plutil -extract CFBundleIdentifier raw 'Life Partner 预览.app/Contents/Info.plist')" = local.wkbuddy.preview43
+    test "$(plutil -extract CFBundleIdentifier raw 'Life Partner 预览.app/Contents/Info.plist')" = local.wkbuddy.preview5
     codesign --verify --strict --deep 'Life Partner 预览.app'
     open './Life Partner 预览.app'
 )
@@ -134,10 +134,10 @@ swift --version
         fi
     done
     shasum -a 256 -c SHA256SUMS
-    "./更新到 Life Partner 4.3.0.command" --verify
+    "./更新到 Life Partner 5.0.0.command" --verify
     mkdir -p "$target"
     stage="$(mktemp -d "$target/.life-partner.XXXXXXXX")"
-    ditto -x -k "Life Partner 4.3.0.zip" "$stage"
+    ditto -x -k "Life Partner 5.0.0.zip" "$stage"
     test "$(plutil -extract CFBundleIdentifier raw "$stage/$name/Contents/Info.plist")" = local.wkbuddy.mac
     codesign --verify --strict --deep "$stage/$name"
     mv -n "$stage/$name" "$target/"
@@ -153,9 +153,11 @@ swift --version
 
 ## 四、按用途配置
 
-4.3 的新开关都在「菜单栏小青 → ··· → 4.3 新功能」。也可从「模块管理」侧栏进入，点模块名右边的问号看用法。看[11 项操作说明](Tools-4.3.md)后，按用户需要逐个启用。缺少依赖时点「一起开启」并检查提示。不要以启用全部模块代替设置一个工具。
+5.0 的新开关都在「菜单栏小青 → ··· → 5.0 新功能」。也可从「模块管理」侧栏进入，点模块名右边的问号看用法。看[14 项操作说明](Tools-5.0.md)后，按用户需要逐个启用。缺少依赖时点「一起开启」并检查提示。不要以启用全部模块代替设置一个工具。
 
-在用户授权范围内操作内置界面。若当前 Codex 会话无法操作本机界面，就给出具体点击路径和成功标志，请用户操作这些界面步骤。4.3 没有用于应用预设的命令行参数，无需改 Swift 源码、偏好文件或数据库。
+要套用玩法，打开「分享配置 → 试用示例」或导入用户指定的 JSON。先展示差异，按用户指定的范围勾选，不要默认替换快捷键或快记。真实权限、配对、连接同伴及打包私密内容由用户决定。预览版可用「桌宠串门 → 本机演练」体验互动，无法验证两台 Mac 的互联。
+
+在用户授权范围内操作内置界面。若当前 Codex 会话无法操作本机界面，就给出具体点击路径和成功标志，请用户操作这些界面步骤。5.0 没有用于应用预设的命令行参数，无需改 Swift 源码、偏好文件或数据库。
 
 | 用户的需要 | 建议做法 | 验证 |
 | --- | --- | --- |
@@ -166,7 +168,7 @@ swift --version
 | 只想额外用手机遥控 | 在「模块管理」开启「手机遥控」，按需开启子项 | 先确认工具箱出现入口。只在本人需要且网络可信时开始配对 |
 
 - 菜单栏小青 →「··· → 选择预设与上手练习」可重新进入。「只看练习」保留现有设置。整套切换会改变模块开关，勾选「同时替换快记卡片和顺序」还会改布局。
-- 「工具箱」点工具下的快捷键可以改键。4.3 正式版新装默认 ⌃⌥S 区域截图、⌃⌥D 划词翻译、⌃⌥B 剪贴板、⌃⌥P 召唤桌宠。读取界面上的现有绑定，保留用户已改或已清除的键。
+- 「工具箱」点工具下的快捷键可以改键。5.0 正式版新装默认 ⌃⌥S 区域截图、⌃⌥D 划词翻译、⌃⌥B 剪贴板、⌃⌥P 召唤桌宠。读取界面上的现有绑定，保留用户已改或已清除的键。
 - 选区截图可用无敏感内容的窗口验证，按 Esc 取消。翻译可用 `hello` 测试，再按原快捷键关闭。**成功翻译会保存完整原文与译文**。只想看演示可用[练习动图](Review/Practice.gif)。
 - 录屏、辅助功能、相机、麦克风等由本人在 macOS 决定。遇到拦截时说明对应功能、所需权限和替代方法，不绕过系统安全设置。现有偏好可能在开启模块时恢复，请先说明涉及监听、自动查询或任务结束的影响。[权限与数据详情](../PRIVACY.md)
 

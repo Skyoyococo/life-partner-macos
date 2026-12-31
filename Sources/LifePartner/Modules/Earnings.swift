@@ -29,6 +29,7 @@ import SwiftUI
         else { throw CocoaError(.fileWriteUnknown) }
         try store.write([profile])
         revision += 1
+        work.growth?.goals(profile)
     }
     func reset() throws {
         try store.write([])

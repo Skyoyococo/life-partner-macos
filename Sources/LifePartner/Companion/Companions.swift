@@ -39,8 +39,11 @@ extension CompanionSession {
             (.solutions, .office, "text.magnifyingglass"),
             (.contextAlerts, .office, "bell.and.waves.left.and.right"),
             (.carryOver, .office, "suitcase"),
+            (.growth, .pet, "leaf.circle"),
+            (.visits, .pet, "person.2"),
+            (.shareSetup, .routines, "square.and.arrow.up"),
         ]
-        let titles: [ToolScope: String] = [.screen: "截图创作", .office: "小青帮手"]
+        let titles: [ToolScope: String] = [.screen: "截图创作", .office: "小青帮手", .pet: "陪伴与互动", .routines: "配置交换"]
         return ToolScope.allCases.compactMap { scope in
             let list = specs.filter { $0.1 == scope }
             guard !list.isEmpty else { return nil }
@@ -61,6 +64,9 @@ extension CompanionSession {
         case .solutions: Solutions(work)
         case .contextAlerts: ContextAlerts(work)
         case .carryOver: CarryOver(work)
+        case .growth: Growth(work)
+        case .visits: PetVisits(work)
+        case .shareSetup: SetupExchange(work)
         case .episode: EpisodeStop(work)
         case .musicFocus: MusicFocus(work)
         case .moveButton: ButtonShelf(work)
@@ -113,6 +119,7 @@ extension CompanionSession {
         }
     }
     private func resumeSaved(_ m: PartnerModule) {
+        if m == .growth { (resolve(m) as? Growth)?.start() }
         if m == .carryOver, let root = work.root, (try? CarryArchive(root: root).inspect()) != nil { resolve(m) }
         if m == .contextAlerts, work.defaults?.data(forKey: ContextAlerts.key) != nil {
             (resolve(m) as? ContextAlerts)?.configure()
@@ -124,6 +131,7 @@ extension CompanionSession {
     @objc func resumeContext() {
         guard !app.deskGuard.active, !work.rest.sleeping else { return }
         (sessions[.contextAlerts] as? ContextAlerts)?.configure()
+        (sessions[.growth] as? Growth)?.refresh()
         deliverWaitIfReady()
     }
     private var blocked: Bool { app.deskGuard.active || app.pet.capturing || app.pet.temporarilyHidden }
@@ -187,6 +195,7 @@ extension CompanionSession {
 }
 
 extension Workbench {
+    var growth: Growth? { plus[.growth] as? Growth }
     var buttons: ButtonShelf? { plus[.moveButton] as? ButtonShelf }
     var grouped: GroupWait? { plus[.groupWait] as? GroupWait }
     func expenseDraft(_ cents: Int) {

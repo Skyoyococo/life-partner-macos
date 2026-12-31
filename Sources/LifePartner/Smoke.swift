@@ -530,7 +530,10 @@
                 pet.panel!.isVisible && popup.panel?.isVisible == true && !app.reminders.pendingPresentation)
             prefs.water = false
             pet.apply(prefs)
-            precondition(popup.panel!.contentView === popup.body && !character!.reminding)
+            precondition(
+                popup.panel!.contentView === popup.body && !character!.reminding,
+                "Standalone banner \(popup.panel!.contentView === popup.body), visible watcher \(pet.watcher.panel != nil), companion \(pet.companion.panel != nil), guest \(pet.guest.panel != nil), greeting \(pet.greeting.panel != nil)"
+            )
             prefs.water = true
             pet.apply(prefs)
             (popup.body as! WaterBanner).drink.performClick(nil)

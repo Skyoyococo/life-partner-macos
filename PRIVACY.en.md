@@ -1,6 +1,6 @@
-# Life Partner 4.3 privacy notes
+# Life Partner 5.0 privacy notes
 
-[简体中文](PRIVACY.md) · Local macOS builds of 4.3.0 · December 2026
+[简体中文](PRIVACY.md) · Local macOS builds of 5.0.0 · December 2026
 
 Life Partner requires no account. The app includes no ads, third-party analytics, remote crash reporting or developer-operated sync service. Logging, local search and on-device recognition work offline. See below for the optional network, other apps and system downloads.
 
@@ -23,11 +23,12 @@ Existing installations retain the support folder `~/Library/Application Support/
 | Session data | Clipboard history is off by default. When enabled it holds up to 40 plain-text entries of up to 32 KiB each in memory. Filtering confidential markers and short numeric strings cannot exclude every secret. Pause, remove individual items or clear the list. The paste queue, recent captions, task status and downloads list also end on quit. Saved copies, transferred files and the system clipboard have independent lifetimes. |
 | AI quota | Optional daily summaries cover up to 30 days in `quota-days-v1.json`. Disable or clear them under daily history. Accounts within a service share the same history. |
 
-### Optional data in 4.3
+### Optional data in 5.0
 
 - **Carry-over** starts with an empty selection. Packing writes only checked text, images, file references or task drafts to `Carry-v1/` in plain text. Images include flattened marks. The local archive is limited to 16 MiB and expires in 1, 4, 12 or 24 hours. Retrieval requires another selection. Clear the copy manually after use or let it expire. If the app is closed or the module is disabled, cleanup waits until the next check. Keep sensitive data out of the case.
 - **Marked requests and tutorials** discard in-memory drafts on close. You control exported files and clipboard copies. **Saved fixes** share the local memory database. Problems, solutions, tags and optional screenshots are written on explicit save. Delete the entry to remove its picture.
-- **Context reminders** store the chosen app, document or folder path, disk identifier, message and repeat setting locally. **Time price tags** save deferred purchases and due times. Wishes and confirmed expenses are separate records.
+- **Context reminders** store the chosen app, document or folder path, disk identifier, message and repeat setting locally. **Time price tags** save deferred purchases and due times. Wishes and confirmed expenses are separate records. **Qing's wardrobe** stores progress, milestone dates and appearance preferences.
+- **Setup sharing** writes selected switches, layouts, click actions and eligible hotkeys to a JSON file you choose. Application identifiers in wheel rules and tile names can reveal habits. Imports show changes before applying and exclude personal routines, credentials, device pairings and permissions. Re-enabled modules can resume prior local behavior.
 - **Grouped waits** reuse existing task events. **Media coordination** and **episode limits** inspect selected players, media identifiers, progress, output devices or a selected browser region during the session. Resuming music requires confirmation. **Player buttons** send temporary identifiers, predefined labels and availability to a paired phone with a separate grant. The app checks the foreground app, window and control before each press. Disconnecting removes the buttons.
 
 ## Permissions you may encounter
@@ -38,11 +39,13 @@ Existing installations retain the support folder `~/Library/Application Support/
 | Accessibility, input and automation | Selected text, window placement, selected document paths, media playback and button control, paste, side buttons and the desk guard may use these controls. A selection fallback may briefly use Copy and try to restore the clipboard. Other clipboard tools can see it and concurrent writes can interrupt restoration. Use the macOS lock screen to protect a session. |
 | Camera, microphone and speech recognition | Gestures and optional phone-screen scanning use the camera. Scanning stops the preview on capture or timeout. Dictation for logs and screenshot notes uses the microphone while held. The app processes them locally without storing the original audio or video. Text input remains available without dictation. |
 | Files and folders | Used for dropped files, pet imports, open-file checks, download monitoring and exports. Open-file checks can show process names and paths. Download monitoring must be started by the user. Manage downloaded, transferred and exported copies separately. |
-| Local network | The phone remote listens on a chosen address when pairing is enabled. Grant or withdraw individual capabilities and disconnect when finished. |
+| Local network | Phone pairing listens on a selected address. Pet visits use Bonjour only when you invite or look for a guest. Grant or withdraw individual capabilities and disconnect when finished. |
 
 Disable tools under Toolbox → Module Manager. Revoke system permissions in macOS System Settings → Privacy & Security. Labels vary by release. Turning off a module retains its preferences and saved data. Re-enabling it can resume earlier automation choices.
 
 ## Network and third parties
+
+- **Pet visits** start only on request. Devices on the LAN may see a temporary room name and network address. Use a trusted local network. Privately share the one-time invitation for the TLS connection and check the room in person. Both users must agree. Invitations last three minutes, sessions up to 30 minutes with one peer. Only fixed interactions are available. Ending the session clears the visit log. Copying the invitation updates the system clipboard. Overwrite it after use. The local rehearsal needs no network.
 
 - **Phone remote** is off by default. Compare the numbers on both devices and approve on the Mac. The page loads over local HTTP. Commands and payloads use separate application-layer encryption and verification. On untrusted networks someone could replace the page. Pair only on a private network you control. Keep the QR code private. Pointer control, logging, transfers, screenshots and live regions each grant access to the paired phone. Disconnecting ends session grants. It cannot recall files already received.
 - **Translation and speech** use Apple system facilities. Language packs and voices may require a download. Installed on-device translation uses no developer API. Links and files opened in other apps are subject to their data and network policies.

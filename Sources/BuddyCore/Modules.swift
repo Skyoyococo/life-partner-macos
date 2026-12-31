@@ -11,13 +11,14 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
     case volume, player, reading, countdown, quickLog, dictation
     case windowMagic, fileUse, quota, macStatus
     case requests, tutorial, timePrice, cameraScan, groupWait, episode, musicFocus, moveButton, solutions,
-        contextAlerts, carryOver
+        contextAlerts, carryOver, growth, visits, shareSetup
     public var id: String { rawValue }
     public var introduced: String? {
         switch self {
         case .requests, .tutorial, .timePrice, .cameraScan: "4.1"
         case .groupWait, .episode, .musicFocus, .moveButton: "4.2"
         case .solutions, .contextAlerts, .carryOver: "4.3"
+        case .growth, .visits, .shareSetup: "5.0"
         default: nil
         }
     }
@@ -30,6 +31,8 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
         case .timePrice: .earnings
         case .moveButton: .phone
         case .solutions: .memory
+        case .growth: .pet
+        case .visits: .pet
         case .attachment: .screenshots
         case .awake: .duty
         case .volume: .pet
@@ -56,6 +59,9 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
         case .solutions: "经验记忆"
         case .contextAlerts: "条件提醒"
         case .carryOver: "临时行李箱"
+        case .growth: "小青养成"
+        case .visits: "桌宠串门"
+        case .shareSetup: "分享配置"
         case .windowMagic: "小青窗口魔法"
         case .fileUse: "文件占用查询"
         case .macStatus: "Mac 系统状态"
@@ -106,7 +112,7 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
         switch id {
         case "modules": return nil
         case "requests", "tutorial", "timePrice", "cameraScan", "groupWait", "episode", "musicFocus", "moveButton",
-            "solutions", "contextAlerts", "carryOver":
+            "solutions", "contextAlerts", "carryOver", "growth", "visits", "shareSetup":
             return Self(rawValue: id)
         case "windowMagic", "magicSettings": return .windowMagic
         case "fileUse": return .fileUse
@@ -156,12 +162,7 @@ public enum PartnerModule: String, CaseIterable, Identifiable, Sendable {
 public struct ModulePolicy: Equatable, Sendable {
     public private(set) var disabled: Set<PartnerModule>
     public init(stored: [String] = []) { disabled = Set(stored.compactMap(PartnerModule.init(rawValue:))) }
-    // Reserve the remaining switches in this rollout as off. Older catalogs
-    // ignore unknown IDs, so an upgrade retains the user's existing choices.
-    public var stored: [String] {
-        let reserved = ["growth", "visits", "shareSetup"]
-        return (disabled.map(\.rawValue) + reserved).sorted()
-    }
+    public var stored: [String] { disabled.map(\.rawValue).sorted() }
     public mutating func set(_ module: PartnerModule, enabled: Bool) {
         if enabled { disabled.remove(module) } else { disabled.insert(module) }
     }

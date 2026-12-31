@@ -126,6 +126,7 @@ import SwiftUI
         let captures = app.capture.live
         if module.introduced != nil, let state = work.plus[module]?.activity {
             switch module {
+            case .growth: return nil
             case .carryOver: return state + "。行李副本会保留到下次检查，仍需取回请稍后重新启用。"
             case .timePrice, .contextAlerts: return state + "。将停止识别和提醒，保留已设置的项目。"
             default: return state + "。关闭将停止当前任务，未保存的内容会丢失。"
@@ -415,7 +416,7 @@ private struct ModulePanel: View {
                 VStack(spacing: 8) {
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(Color.lpMuted)
-                        TextField(manager.newOnly ? "搜索 11 项新功能" : "搜索全部模块和工具", text: $manager.filter)
+                        TextField(manager.newOnly ? "搜索 14 项新功能" : "搜索全部模块和工具", text: $manager.filter)
                             .textFieldStyle(.plain)
                         if !manager.filter.isEmpty {
                             Button {
@@ -449,7 +450,7 @@ private struct ModulePanel: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: recent ? "sparkles" : section?.symbol ?? "square.grid.2x2").frame(width: 17)
-                Text(recent ? "4.3 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
+                Text(recent ? "5.0 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
                 Spacer(minLength: 1)
                 Text("\(modules.count)").font(.caption.monospacedDigit())
             }.padding(.horizontal, 10).frame(height: 36)
@@ -464,9 +465,8 @@ private struct ModulePanel: View {
     }
     private static let regular = ModuleArea.allCases.map { Section(id: $0.rawValue, modules: $0.modules) }
     private static let recent = [
-        ("4.1", "截图、识别与价格"),
-        ("4.2", "等待与播放控制"),
-        ("4.3", "记忆、提醒与暂存"),
+        ("4.1", "截图、识别与价格"), ("4.2", "等待与播放控制"),
+        ("4.3", "记忆、提醒与暂存"), ("5.0", "桌宠互动与分享"),
     ].map { version, label in
         Section(
             id: version + "  ·  " + label, modules: PartnerModule.additions.filter { $0.introduced == version })
@@ -561,5 +561,98 @@ private struct ModulePanel: View {
             Toggle(m.title, isOn: selection).labelsHidden().toggleStyle(.switch).controlSize(.small).disabled(
                 parentOff)
         }.sheetCard(10)
+    }
+}
+
+extension ModuleManager {
+    func setupWarnings(_ next: ModulePolicy) -> [String] {
+        var lines = losses(for: next)
+        let enabled = PartnerModule.allCases.filter { !policy.allows($0) && next.allows($0) }
+        if !enabled.isEmpty {
+            lines.insert("重新启用会沿用本机已有的授权和自动设置。", at: 0)
+            let background: Set<PartnerModule> = [
+                .mouseWheel, .clipboard, .language, .downloads, .duty, .audio, .inputRules, .awake, .quota,
+                .receipt, .contextAlerts, .reminders, .timePrice,
+            ]
+            let list = enabled.filter(background.contains).map(\.title)
+            if !list.isEmpty { lines.insert("可能恢复后台任务的模块有" + list.joined(separator: "、") + "。", at: 1) }
+        }
+        return lines
+    }
+    func applySetup(_ data: SetupFile, confirm: (NSAlert) -> Bool) -> String? {
+        var available: Bool {
+            canChange && allows(.shareSetup) && app.quick?.editing != true && app.window?.attachedSheet == nil
+        }
+        guard available else { return "请先结束守护、框选或正在进行的编辑。" }
+        let box = app.toolbox!
+        do { try data.validate(tools: box.staticTools) } catch { return error.localizedDescription }
+        let before = policy
+        let next = data.policy(on: before)
+        let keys = data.toolKeys
+        if let conflict = box.conflict(keys) { return conflict }
+        var rules = work.ring.overrides
+        for (bundle, tools) in data.overrides ?? [:] {
+            var entry = RingOverrides.Rule(name: rules.rules[bundle]?.name ?? bundle)
+            entry.tools = tools
+            rules.rules[bundle] = entry
+        }
+        guard rules.valid else { return "应用轮盘合并后超过 64 个。请选择更少的规则。" }
+        let warnings = setupWarnings(next)
+        let turningOn = PartnerModule.allCases.filter { !policy.allows($0) && next.allows($0) }
+        let turningOff = PartnerModule.allCases.filter { policy.allows($0) && !next.allows($0) }
+        let alert = NSAlert()
+        alert.messageText = "应用选中的设置？"
+        var lines = [SetupPart.allCases.filter(data.parts.contains).map(\.rawValue).joined(separator: "、")]
+        if !turningOn.isEmpty { lines.append("开启 " + turningOn.map(\.title).joined(separator: "、")) }
+        if !turningOff.isEmpty { lines.append("停用 " + turningOff.map(\.title).joined(separator: "、")) }
+        if data.keys != nil { lines.append("未列出的快捷键和守护解除键保持原样。") }
+        alert.informativeText = (lines + warnings).joined(separator: "\n\n")
+        if alert.informativeText.count > 365 {
+            let text = NSTextView(frame: NSRect(x: 0, y: 0, width: 386, height: 238))
+            text.string = alert.informativeText
+            text.isEditable = false
+            text.drawsBackground = false
+            text.font = NSFont.systemFont(ofSize: 13)
+            text.textColor = .labelColor
+            text.isVerticallyResizable = true
+            text.textContainer?.widthTracksTextView = true
+            let scroll = NSScrollView(frame: text.bounds)
+            scroll.documentView = text
+            scroll.hasVerticalScroller = true
+            scroll.drawsBackground = false
+            alert.accessoryView = scroll
+            alert.informativeText = "请先核对这些变更，特别是将结束的临时任务。"
+        }
+        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: "确认应用")
+        guard confirm(alert) else { return "已取消，本机设置未变。" }
+        guard available, policy == before, warnings == setupWarnings(next) else { return "当前状态有变，请重新核对。" }
+        if let error = box.stageBindings(keys, for: next) { return error }
+        work.ring.cancel()
+        change(to: next)
+        if let layout = data.ring { work.ring.update(layout) }
+        if data.overrides != nil { work.ring.modify { $0.rules = rules.rules } }
+        if let actions = data.actions {
+            var pet = app.pet.settings
+            pet.single = actions.single
+            pet.double = actions.double
+            app.pet.apply(pet)
+            app.pet.updateHint()
+        }
+        if let tiles = data.tiles {
+            app.popover?.performClose(nil)
+            app.saveQuickLayout(QuickLayout(toolIDs: box.items.map(\.id), stored: tiles))
+        }
+        if before == next && !keys.isEmpty { box.changed() }
+        return nil
+    }
+}
+
+extension SetupFile {
+    var toolKeys: [String: ToolKey] {
+        (keys ?? [:]).compactMapValues { key in
+            guard let code = key.code else { return nil }
+            return ToolKey(key.letter, code, modifiers: Int(key.modifiers))
+        }
     }
 }

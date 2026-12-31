@@ -4,7 +4,7 @@ import Testing
 
 @Test func moduleAreasHaveNoDuplicatesOrOrphans() {
     let flat = ModuleArea.allCases.flatMap(\.modules)
-    #expect(flat.count == 55)
+    #expect(flat.count == 58)
     #expect(Set(flat).count == flat.count)
     #expect(Set(flat) == Set(PartnerModule.allCases))
     #expect(flat.allSatisfy { !$0.detail.isEmpty })
@@ -87,19 +87,19 @@ import Testing
 @Test func newFeatureGuidesCoverEveryReleaseGroup() throws {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
-    let guide = try String(contentsOf: root.appendingPathComponent("Docs/Tools-4.3.md"), encoding: .utf8)
+    let guide = try String(contentsOf: root.appendingPathComponent("Docs/Tools-5.0.md"), encoding: .utf8)
     let sections = guide.split(separator: "\n").filter { $0.hasPrefix("## ") }.map { String($0.dropFirst(3)) }
     let recent = PartnerModule.additions
     #expect(sections.count == recent.count && Set(sections) == Set(recent.map(\.title)))
     #expect(WorkspacePreset.light.modules.isDisjoint(with: recent))
     #expect(
         Dictionary(grouping: recent, by: { $0.introduced ?? "" }).mapValues(\.count) == [
-            "4.1": 4, "4.2": 4, "4.3": 3,
+            "4.1": 4, "4.2": 4, "4.3": 3, "5.0": 3,
         ])
     for file in ["README.md", "README.en.md"] {
         let text = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
         for m in recent {
-            #expect(text.contains("(Docs/Tools-4.3.md#\(m.title))"), "Missing \(m.title) in \(file)")
+            #expect(text.contains("(Docs/Tools-5.0.md#\(m.title))"), "Missing \(m.title) in \(file)")
         }
     }
 }

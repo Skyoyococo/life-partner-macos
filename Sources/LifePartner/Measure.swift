@@ -210,7 +210,7 @@
                     print(
                         "Catalog", catalog.count, "new modules,", app.toolbox.items.count,
                         "tool entries including", work.routines.items.count, "routines")
-                    precondition(catalog.count == 11 && app.toolbox.items.count == 93)
+                    precondition(catalog.count == 14 && app.toolbox.items.count == 96)
                     precondition(
                         app.toolbox.staticTools.count + work.routines.items.count == app.toolbox.items.count)
                     precondition(app.modules.use(.full, replaceTiles: false, firstRun: true) { _ in true })
@@ -246,8 +246,8 @@
                         report("After closing #\(round*catalog.count)")
                     }
                     await sampleIdle()
-                    report("Settled after 110 panel releases")
-                    print("PASS 11 switches · 110 panel, hosting view and session releases")
+                    report("Settled after 140 panel releases")
+                    print("PASS 14 switches · 140 panel, hosting view and session releases")
                 } else if sample == "switches" {
                     app.pet.apply(PetSettings())
                     for i in 1...20 {

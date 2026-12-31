@@ -1,0 +1,51 @@
+# Life Partner 4.0 privacy notes
+
+[简体中文](PRIVACY.md) · Local review of 4.0.0 · December 2026
+
+Life Partner requires no account. The app includes no ads, third-party analytics, remote crash reporting or developer-operated sync service. Logging, local search and on-device recognition work offline. See below for the optional network, other apps and system downloads.
+
+**Trying the preview** — The separate Life Partner preview uses a temporary ledger, its own state and a private clipboard history. Practice and test entries disappear when it quits. It does not load the production ledger, register global shortcuts or publish WidgetKit summaries. Practice uses built-in sample content. Tools you explicitly run outside practice can still affect your system clipboard, access files, request permissions or create exports. Use sample data for review.
+
+The About panel’s 隐私说明 button opens the bundled Chinese copy of this document.
+
+**Mac system status** — Only the quick panel and its status page sample system totals while visible. CPU and memory pressure trends stay in memory for up to 60 seconds. The detail page adds thread and process counts, memory and swap usage. This module does not enumerate processes, read app names, save readings to disk or send them anywhere. Switching away or closing the panel stops sampling and clears the readings.
+
+## Where the regular app keeps data
+
+Existing installations retain the support folder `~/Library/Application Support/WKbuddy/` and preferences domain `local.wkbuddy.mac`. There is **no additional app-level encryption** for those data. Consider who can access shared accounts, screen shares and device backups.
+
+| Item | Retention and controls |
+| --- | --- |
+| Daily entries, expenses and cigarette packs | `records.sqlite3` is updated as you log. Days follow the local calendar. Midnight starts a new total. Previous entries remain editable and deletable in statistics. CSV exports include amounts and notes. |
+| Vocabulary | On supported systems, successful selection, manual and screenshot translations **automatically save full source and translated text**, even without a star. Delete entries in the vocabulary book. OCR alone and monitoring do not add entries. Stored in `Wordbook.json`. |
+| Saved material | Personal memory uses `Memory-v1.sqlite3`. Temporary search queries enabled tools on demand. Delete saved copies separately. Workspace snapshots, saved pins, interruptions, pay settings, activity summaries and imported pets may use `desk-v1.json`, `DeskPins/`, `breakpoints-v1.json`, `earnings-v1.json`, `Activity.json` and `Pets/`. |
+| Settings and widgets | Module choices, shortcuts, paths, layout and notes may persist. The regular app updates `Today.json` and `Toolbox.json` with counts, spending totals, tool names and shortcuts. Hiding a card leaves the underlying data intact. Widget content may be visible on the desktop or cached by macOS. |
+| Session data | Clipboard history is off by default. When enabled it holds up to 40 plain-text entries of up to 32 KiB each in memory. Filtering confidential markers and short numeric strings cannot exclude every secret. Pause, remove individual items or clear the list. The paste queue, recent captions, task status and downloads list also end on quit. Saved copies, transferred files and the system clipboard have independent lifetimes. |
+| AI quota | Optional daily summaries cover up to 30 days in `quota-days-v1.json`. Disable or clear them under daily history. Accounts within a service share the same history. |
+
+## Permissions you may encounter
+
+| System capability | Purpose and user controls |
+| --- | --- |
+| Screen recording | Region captures, monitoring, live pins, captions and region sharing read screen content. Text and code recognition run locally. Pause or stop continuous tasks, and review redactions before copying or sharing a screen image. |
+| Accessibility, input and automation | Selected text, window placement, media playback, paste, side buttons and the desk guard may use these controls. A selection fallback may briefly use Copy and try to restore the clipboard. Other clipboard tools can see it and concurrent writes can interrupt restoration. Use the macOS lock screen to protect a session. |
+| Camera, microphone and speech recognition | Gesture practice and control use the camera. Hold-to-dictate logging uses the microphone. The app processes them locally without storing the original audio or video. Text input remains available without dictation. |
+| Files and folders | Used for dropped files, pet imports, open-file checks, download monitoring and exports. Open-file checks can show process names and paths. Download monitoring must be started by the user. Manage downloaded, transferred and exported copies separately. |
+| Local network | The phone remote listens on a chosen address when pairing is enabled. Grant or withdraw individual capabilities and disconnect when finished. |
+
+Disable tools under Toolbox → Module Manager. Revoke system permissions in macOS System Settings → Privacy & Security. Labels vary by release. Turning off a module retains its preferences and saved data. Re-enabling it can resume earlier automation choices.
+
+## Network and third parties
+
+- **Phone remote** is off by default. Compare the numbers on both devices and approve on the Mac. The page loads over local HTTP. Commands and payloads use separate application-layer encryption and verification. On untrusted networks someone could replace the page. Pair only on a private network you control. Keep the QR code private. Pointer control, logging, transfers, screenshots and live regions each grant access to the paired phone. Disconnecting ends session grants. It cannot recall files already received.
+- **Translation and speech** use Apple system facilities. Language packs and voices may require a download. Installed on-device translation uses no developer API. Links and files opened in other apps are subject to their data and network policies.
+- **AI quota** has no scheduled network queries by default. A manual query or an explicitly enabled schedule asks the locally signed-in Codex CLI for quota. The client may access its service. Life Partner does not read login credentials, browser cookies or session files directly. The optional Claude Code status line forwards percentages and reset times to the app.
+- **Task status** uses opt-in local command hooks. The bundled helper processes client events, forwarding only tool, task identifier and state over a local channel. Connecting or removing client configuration requires confirmation. Existing configuration is backed up before changes. External clients operate under their own rules and approval controls.
+
+## Stop, back up and remove
+
+1. Save any session material you need and stop monitoring and phone sharing. Remove task hooks and the quota status line from their respective integration panels. Review manually added snippets and client configuration backups.
+2. Delete individual records, words and saved memories in their tools. For a full data backup, quit first and copy the entire support folder, including database sidecar files. Preferences are stored separately by macOS. CSV covers the daily ledger only.
+3. To uninstall, disable login launch, remove widgets and quit. After checking backups, remove unneeded files in the support folder and the app itself. To reset **all** preferences, you may run `defaults delete local.wkbuddy.mac` after quitting. System permissions, caches, exports, external configuration and backups require separate handling.
+
+This note describes this local review build. No public data collection or support channel is active.

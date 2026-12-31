@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小青 · Life Partner 桌宠动画稿</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans,-apple-system),BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--foreground,inherit)}
+main{max-width:860px;margin:auto;container-type:inline-size}
+.panels{display:grid;grid-template-columns:1.42fr 1fr;gap:12px}
+.card{position:relative;overflow:hidden;padding:16px;border-radius:var(--radius,20px);isolation:isolate;min-width:0}
+.study{background:radial-gradient(ellipse at 53% 38%,#fffdf1 2%,#f4f8e9 57%,#e3efe2 100%);color:#265545;display:flex;flex-direction:column}
+.label{display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.4}
+.name{font-size:18px;letter-spacing:1px;font-weight:750}
+.mini{font-size:12px;font-weight:550;letter-spacing:.3px;opacity:.87}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ring,#418cbb);outline-offset:-3px}
+button:active:not(.actor){transform:scale(.96)}
+.actor{display:block;line-height:0;cursor:pointer;outline-offset:0}
+.actor svg{width:100%;height:auto;overflow:visible;display:block}
+.hero{width:100%;max-width:420px;margin:auto;aspect-ratio:400/356;z-index:1}
+.study:before,.study:after{content:"";position:absolute;pointer-events:none;border-radius:100% 0;background:#92cda529;width:106px;height:54px;bottom:-21px;left:-31px;transform:rotate(-15deg)}
+.study:after{bottom:-16px;left:28px;width:94px;height:38px;transform:rotate(4deg)}
+.desktop{display:flex;flex-direction:column;background:linear-gradient(165deg,#152e4e 0%,#454f78 27%,#d38b8d 57%,#fbc592 79%);color:#fff}
+.desktop.day{background:linear-gradient(#4989af,#acd3d4 52%,#f8e0af 78%)}
+.wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.day .wall{filter:saturate(.86) brightness(1.17)}.day:after{content:"";position:absolute;inset:43% 0 0;z-index:-1;background:linear-gradient(transparent,#8fbba4 78%,#a3c4a9);mix-blend-mode:screen}
+.day .night{display:none}.sun{display:none}.day .sun{display:block}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12px;font-weight:550;letter-spacing:.2px;text-shadow:0 1px 3px #0e1a2f58}
+.sys{display:flex;gap:8px;align-items:center}.sys svg{height:15px;width:51px}
+.tiny{position:absolute;width:148px;right:6%;bottom:7.8%;filter:drop-shadow(0 4px 4px #0e1b2d3d)}
+.toolbar{display:flex;gap:8px;margin-top:12px;align-items:center}
+.action{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:550;border-radius:11px;min-height:38px;padding:0 14px;background:var(--secondary,#e7eee9);color:var(--foreground,#203a33);white-space:nowrap;transition:background .2s}
+.action svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.action:hover{filter:brightness(1.09)}
+#flick{color:#f9fff7;background:#22755e}
+#theme{margin-left:auto}
+@container (max-width:535px){
+ .panels{grid-template-columns:1fr;gap:9px}.hero{max-width:310px}.desktop{height:191px}.tiny{bottom:5px;right:6%}
+ .action{padding:0 9px;gap:4px;font-size:12px}.toolbar{gap:6px;flex-wrap:wrap}.mini{font-size:11px}
+}
+@container (max-width:388px){.toolbar{display:grid;grid-template-columns:1fr 1fr 1fr 1fr}.action{padding:0 5px}#theme{margin-left:0}.action svg{width:14px}.name{font-size:16px}}
+@container (max-width:314px){.action svg{display:none}.toolbar{gap:3px}.action{font-size:11px}}
+@media(prefers-color-scheme:dark){body{color-scheme:dark}.action:not(#flick){background:var(--secondary,#27332f);color:var(--foreground,#e0ede6)}}
+@media (prefers-color-scheme:dark){body{color:var(--foreground,#ebf3ed)}}
+</style></head>
+<body>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+<linearGradient id="back" x1=".16" x2=".7" y2="1"><stop stop-color="#b5ed78"/><stop offset=".45" stop-color="#54d795"/><stop offset=".82" stop-color="#269e79"/><stop offset="1" stop-color="#128567"/></linearGradient>
+<linearGradient id="tailTone" x1=".92" y1=".05" x2=".5" y2=".95"><stop stop-color="#e2f887"/><stop offset=".22" stop-color="#91eb88"/><stop offset=".54" stop-color="#54cf8c"/><stop offset="1" stop-color="#15916c"/></linearGradient>
+<linearGradient id="bodyTone" x1=".5" y1="0" x2=".57" y2="1"><stop stop-color="#a9ed83"/><stop offset=".35" stop-color="#76e495"/><stop offset=".78" stop-color="#4cca90"/><stop offset="1" stop-color="#29ac80"/></linearGradient>
+<linearGradient id="throat" x1=".53" x2=".55" y2="1"><stop stop-color="#e6bd6f"/><stop offset=".43" stop-color="#fff9c1"/><stop offset=".87" stop-color="#ffefaa"/><stop offset="1" stop-color="#f8d88b"/></linearGradient>
+<radialGradient id="hood" cx=".35" cy=".12" r=".94"><stop stop-color="#baf79a"/><stop offset=".5" stop-color="#86ed9d"/><stop offset=".83" stop-color="#59dca0"/><stop offset="1" stop-color="#35b48a"/></radialGradient>
+<linearGradient id="face" x1=".45" x2=".48" y2="1"><stop stop-color="#fffde4"/><stop offset=".7" stop-color="#fff7cf"/><stop offset="1" stop-color="#ffe6a2"/></linearGradient>
+<linearGradient id="eyes" x1=".55" x2=".5" y2="1"><stop stop-color="#192a31"/><stop offset=".66" stop-color="#20383a"/><stop offset="1" stop-color="#37665b"/></linearGradient>
+<radialGradient id="ground"><stop stop-color="#0b4439" stop-opacity=".3"/><stop offset=".75" stop-color="#0a4531" stop-opacity=".16"/><stop offset="1" stop-color="#034e38" stop-opacity="0"/></radialGradient>
+<linearGradient id="inner" x1=".5" x2=".5" y2="1"><stop stop-color="#296749"/><stop offset=".6" stop-color="#136d59"/><stop offset="1" stop-color="#299975"/></linearGradient>
+<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="242" x2="0" y2="306"><stop stop-color="#5ad697"/><stop offset="1" stop-color="#20aa81"/></linearGradient>
+<path id="diamond" d="M0-10 Q2-7 8-3 Q12 0 8 3 L3 8 Q0 11-3 8 L-8 3 Q-12 0-8-3 Q-2-7 0-10Z"/>
+<path id="shine" d="M0-14Q2-1 11 0Q2 1 0 14Q-2 1-11 0Q-2-1 0-14Z"/>
+<path id="skull" d="M46 113C45 92 54 67 78 49C96 35 122 29 149 30C196 30 229 54 237 93C243 122 228 144 200 155C180 163 154 165 128 164C90 163 50 150 46 113Z"/>
+<clipPath id="headclip"><use href="#skull"/></clipPath>
+<path id="tail-line"/>
+<path id="coil-line"/>
+<path id="neck-line"/>
+<clipPath id="tc"><use href="#tail-line"/></clipPath>
+<clipPath id="bc"><use href="#coil-line"/></clipPath>
+<clipPath id="nc"><use href="#neck-line"/></clipPath>
+<g id="iris" stroke="none">
+<ellipse rx="14.4" ry="18.2" fill="url(#eyes)" stroke="#183636" stroke-width="2.7"/>
+<path d="M-9 7 Q-2 15 8 8Q1 21-9 7" fill="#73aa80"/>
+<ellipse cx="-4.5" cy="-7" rx="5.4" ry="6" fill="white"/><circle cx="6" cy="2.2" r="2.45" fill="#fffde6"/>
+</g>
+<g id="pet" stroke="#1b4239" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.6">
+<ellipse cx="197" cy="317" rx="167" ry="23" fill="url(#ground)" stroke="none"/>
+<g id="tail">
+<use href="#tail-line" fill="url(#tailTone)"/>
+<g clip-path="url(#tc)" stroke="none">
+<path id="tail-shade" fill="#218f71" opacity=".72"/>
+<path id="tail-band" stroke="#289f70" stroke-width="11" fill="none"/>
+<path id="tail-glint" stroke="#e1ffac" stroke-width="5.5" fill="none"/>
+</g>
+<use href="#tail-line" fill="none"/>
+</g>
+<use href="#coil-line" fill="url(#bodyTone)"/>
+<g clip-path="url(#bc)" stroke="none">
+<path d="M15 270 Q98 348 269 297Q339 276 334 221L370 273L343 340L11 353Z" fill="#139176" opacity=".55"/>
+<path id="rim" fill="#f9eea9"/>
+<path id="spots" fill="#1caa7c"/>
+<g id="baseMarks" fill="#e3f997">
+<use href="#diamond" transform="translate(101 283) rotate(12) scale(.77 .82)"/><circle cx="85" cy="273" r="3.5"/>
+<use href="#diamond" transform="translate(283 270) rotate(-19) scale(.85 .84)"/>
+<use href="#diamond" transform="translate(300 255) rotate(-18) scale(.43)"/>
+<circle cx="268" cy="282" r="3.6"/>
+</g>
+<path d="M53 263Q56 252 69 245" stroke="#dbffb3" stroke-width="6" fill="none"/>
+</g>
+<use href="#coil-line" fill="none"/>
+<path id="hollow" fill="url(#inner)" stroke="none"/>
+<clipPath id="innerclip"><use href="#hollow"/></clipPath>
+<path id="contact" clip-path="url(#innerclip)" fill="#143d32" opacity=".5" stroke="none"/>
+<g id="torso">
+<use href="#neck-line" fill="url(#back)"/>
+<g clip-path="url(#nc)" stroke="none">
+<path id="shadeN" fill="#126552" opacity=".31"/>
+<path id="belly" fill="url(#throat)" stroke="#317450" stroke-width="3.5"/>
+<clipPath id="throatclip"><use href="#belly"/></clipPath><path clip-path="url(#throatclip)" id="ribs" stroke="#d59849" stroke-width="3" opacity=".59" fill="none"/>
+<path id="saddle" fill="#329e68"/>
+<g id="neckmarks">
+<use href="#diamond" transform="translate(246 194) rotate(-12) scale(.83)" fill="#effba2"/>
+<use href="#diamond" transform="translate(239 209) scale(.4)" fill="#effba2"/>
+<use href="#diamond" transform="translate(107 244) rotate(8) scale(.8 .72)" fill="#ebff9e"/>
+<circle cx="121" cy="251" r="3.1" fill="#ebff9e"/>
+</g>
+<path id="rimN" stroke="#d4ffab" stroke-width="6.3" fill="none"/>
+</g>
+<use href="#neck-line" fill="none"/>
+</g>
+<path id="front" stroke="#1b4239" fill="none" stroke-width="4.4"/>
+<g id="head">
+<use href="#skull" fill="url(#hood)"/>
+<g clip-path="url(#headclip)" stroke="none">
+<path d="M132 21C214 16 269 58 258 107C245 138 206 165 154 161C184 148 221 131 221 94C220 64 200 38 132 21" fill="#119d7c" opacity=".3"/>
+<path d="M32 127 C60 131 78 118 93 116C112 112 126 114 142 121C165 133 177 140 206 133Q226 128 242 113L237 174L65 183Z" fill="url(#face)"/>
+<path d="M46 115C75 164 194 171 229 118L244 138L196 176L72 181Z" fill="#df9f55" opacity=".19"/>
+<path d="M65 80Q78 57 101 52" fill="none" stroke="#eeffcf" stroke-width="8"/>
+<circle cx="112" cy="48" r="3.4" fill="#eeffcf"/>
+<path d="M145 23Q138 39 149 46C161 52 174 38 173 23M180 30Q173 48 184 53Q198 58 207 41M212 37Q201 55 212 62Q222 69 233 57" fill="#54c982" opacity=".85"/>
+<g fill="#fff8ae" transform="translate(129 72) rotate(4)">
+<path d="M0 0Q-12-13-2-21Q0-23 2-21Q12-13 0 0"/>
+<path d="M-5 1Q-22 2-22-11Q-11-13-5 1M5 1Q22 2 22-11Q11-13 5 1"/>
+</g>
+<ellipse cx="67" cy="124" rx="12.2" ry="6.4" fill="#ff9986" transform="rotate(12 67 124)"/>
+<ellipse cx="198" cy="130" rx="15" ry="7" fill="#ff9986" transform="rotate(-6 198 130)"/>
+<g stroke="#e76660" stroke-width="2.1" opacity=".82"><path d="M65 121l-2 4M71 122l-2 4M196 128l-2 4M202 127l-2 4"/></g>
+</g>
+<use href="#skull" fill="none"/>
+<g fill="none" stroke="#319a70" stroke-width="4.7"><path d="M75 75 Q79 71 85 72 M174 76 Q181 76 184 81"/></g>
+<g fill="#e0ff9e" stroke="none"><circle cx="204" cy="92" r="4"/><circle cx="213" cy="98" r="2.1"/><circle cx="207" cy="103" r="1.9"/></g>
+<g id="look">
+<g id="eyeL"><use href="#iris" transform="translate(81 101) scale(.87 .95) rotate(6)"/></g>
+<g id="eyeR"><use href="#iris" transform="translate(175 105) rotate(3)"/></g>
+<path id="lids" d="M70 103Q80 91 92 103M162 107Q175 94 188 107" stroke-width="5" fill="none"/>
+</g>
+<g fill="#386250" stroke="none"><ellipse cx="110" cy="118" rx="2.4" ry="3.1" transform="rotate(-23 110 118)"/><ellipse cx="125" cy="118" rx="2.4" ry="3.1" transform="rotate(23 125 118)"/></g>
+<path id="smile" d="M98 132Q115 146 136 132" stroke-width="4.3" fill="none"/>
+<g id="tongue" stroke="#662a3e" fill="none" stroke-width="10.2"><path id="tongueStroke"/><use href="#tongueStroke" stroke="#f8647b" stroke-width="6.1"/><path id="fork" stroke-width="3.4" fill="#ff617e"/></g>
+</g>
+<g id="stars" fill="#ffe991" stroke-width="3"><use href="#shine" transform="translate(271 66)"/><use href="#shine" transform="translate(296 104) scale(.54)"/><use href="#shine" transform="translate(27 56) scale(.67)"/></g>
+</g>
+</defs></svg>
+<main>
+<div class="panels">
+<section class="card study">
+<div class="label"><span class="name">小青</span><span class="mini">动作特写</span></div>
+<button type="button" class="hero actor" aria-label="摸摸小青的头"><svg viewBox="0 0 400 356"><use href="#pet"/></svg></button>
+</section>
+<section id="desktop" class="card desktop">
+<div class="topline"><span>桌面 · 148 px</span>
+<span class="sys"><svg viewBox="0 0 55 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="30" y="2.8" width="21" height="10.4" rx="3"/><rect x="32.5" y="5.2" width="14.5" height="5.5" fill="currentColor" rx="1" stroke="none"/><path d="M53 6v4 M2 5Q10-1 18 5M5 8Q10 4 15 8M8 11Q10 9 12 11" stroke-linecap="round"/><circle cx="10" cy="13.3" r="1.2" fill="currentColor" stroke="none"/></svg><span id="clock">18:26</span></span></div>
+<svg class="wall" viewBox="0 0 320 400" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="r0" x1=".33" x2=".43" y2=".95"><stop stop-color="#7c7289"/><stop offset="1" stop-color="#d7968c"/></linearGradient>
+<linearGradient id="r1" x1="0" y1="0" x2="0" y2=".86"><stop stop-color="#394967"/><stop offset="1" stop-color="#797d8e"/></linearGradient>
+<linearGradient id="r2" x1=".12" x2=".30" y2=".98"><stop stop-color="#253753"/><stop offset="1" stop-color="#4d657c"/></linearGradient>
+<linearGradient id="r3" x1=".1" x2=".6" y2="1"><stop stop-color="#132a43"/><stop offset="1" stop-color="#163b4a"/></linearGradient>
+<radialGradient id="moonglow"><stop stop-color="#fffbd8" stop-opacity=".44"/><stop offset="1" stop-color="#ffe8d7" stop-opacity="0"/></radialGradient>
+<path id="fir" d="M0 0L-2-30L-14-29L-7-39L-12-37L-5-48L-9-47L-4-55L-7-55L0-75L6-56L4-57L10-46L5-48L13-36L8-38L15-27L2-29L2 0Z"/>
+</defs>
+<g fill="none" stroke="#ffe8cc" opacity=".25" stroke-linecap="round"><path d="M-26 169Q38 155 116 168T330 166" stroke-width="2"/><path d="M184 141Q217 137 346 119"/></g>
+<g id="moon" class="night">
+<g id="moonDisc"><circle cx="80" cy="102" r="70" fill="url(#moonglow)"/>
+<path d="M83 80C71 92 78 117 102 115A23.5 23.5 0 1 1 83 80Z" fill="#fff8d8"/></g>
+<g fill="#fffcef" opacity=".9">
+<circle cx="38" cy="60" r="1.3"/><circle cx="134" cy="97" r="1.3"/><circle cx="67" cy="162" r="1.1"/><circle cx="184" cy="64" r=".8"/><circle cx="250" cy="72" r="1.1"/><circle cx="269" cy="125" r=".8"/><circle cx="182" cy="126" r="1.15"/><circle cx="188" cy="134" r=".8"/><circle cx="207" cy="120" r=".9"/><circle cx="110" cy="58" r=".8"/>
+<use href="#shine" transform="translate(218 87) scale(.37)"/><use href="#shine" transform="translate(33 120) scale(.24)"/><use href="#shine" transform="translate(152 63) scale(.22)"/>
+</g></g><g class="sun" id="sunDisc"><circle cx="80" cy="106" r="92" fill="url(#moonglow)"/><circle cx="80" cy="106" r="24" fill="#fffad0"/></g>
+<path d="M-3 189L16 182L41 189L75 191L123 217L167 205L182 211L239 180L256 181L277 163L289 164L321 146V402H-3Z" fill="url(#r0)"/>
+<path fill="url(#r1)" d="M-3 162C48 174 55 198 83 205C127 216 170 248 224 246L324 212V402H-3Z"/>
+<path fill="url(#r2)" d="M-3 286C33 272 68 254 116 245C173 234 215 184 250 182L276 173C289 161 306 147 321 151V403H-3Z"/>
+<path fill="url(#r3)" d="M-3 229Q43 253 101 263T205 295L323 317V402H-3Z"/>
+<g fill="#182f43"><use href="#fir" transform="translate(24 263) scale(.8)"/><use href="#fir" transform="translate(47 283) scale(1.14)"/><use href="#fir" transform="translate(68 287) scale(.54)"/><use href="#fir" transform="translate(87 286) scale(.75)"/><use href="#fir" transform="translate(105 295) scale(.55)"/></g>
+<path d="M-1 281C54 258 88 311 162 291S290 238 330 245V403H-1Z" fill="#142f3e"/>
+<g fill="#102937"><use href="#fir" transform="translate(10 355) scale(1.4)"/><use href="#fir" transform="translate(48 366) scale(.95)"/><use href="#fir" transform="translate(70 367) scale(.6)"/><path d="M0 329Q74 385 190 349T330 315V401H0Z"/></g>
+</svg>
+<button class="tiny actor" aria-label="轻点桌面上的小青"><svg viewBox="0 0 400 356"><use href="#pet"/></svg></button>
+</section>
+</div>
+<div class="toolbar">
+<button class="action" id="flick"><svg viewBox="0 0 24 24"><path d="M4 7a12 12 0 0 0 16 0M12 10v3c0 4-4 6-6 6M12 13c0 4 4 6 6 6"/></svg>吐信子</button>
+<button class="action" id="tap"><svg viewBox="0 0 24 24"><path d="M12 20.4C10.8 19.2 3 14 3 8.8 3 3.6 9 2 12 6.6 15 2 21 3.6 21 8.8 21 14 13.2 19.2 12 20.4Z"/></svg>摸摸头</button>
+<button class="action" id="pause"><svg viewBox="0 0 24 24"><path id="ic" d="M8 5V19M16 5V19" stroke-width="3"/></svg><span id="pausetext">暂停</span></button>
+<button class="action" id="theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><span>换壁纸</span></button>
+</div>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const set=(id,vals)=>{const obj=$(id);for(const key in vals)obj.setAttribute(key,vals[key])}
+const shape=(id,d)=>set(id,{d}),move=(id,x,y)=>set(id,{transform:`translate(${x},${y})`})
+const sin=Math.sin,cos=Math.cos,clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},pulse=(x,d)=>Math.abs(x)<d?.5+.5*cos(Math.PI*x/d):0;
+function pose(t,stim=-20,touch=false) {
+ const a=t*Math.PI/3, b=sin(2*a), w=sin(a), ex=touch?pulse(stim-.37,.37):0, jig=touch?pulse(stim-.8,.27):0;
+ const cycle=stim>=0?stim%6:t;
+ const tt=cycle<3?cycle:cycle-3.21;
+ const long=tt-.12, length=ease(long/.19)*(1-ease((long-.64)/.20))*(1-.27*pulse(long-.44,.10));
+ const sniff=pulse(tt-.52,.515);
+ const x=11*w-6*sniff+1.5*b-7*ex, y=5*b-7*sniff-2*cos(a)-13*ex+3*jig, roll=4.6*sin(a-.4)+1.2*cos(2*a)-7*ex;
+ const h=3*sin(a*2-.8), n=6*sin(a-.55)-3*ex, v=4*sin(a*2-.42)-7*ex;
+ const z=sin(2*a-1.2), k=sin(a-.9), tx=335+13*k-11*ex,ty=168+9*z-14*ex;
+ shape('tail-line',`M255 246 C291 225 331 ${255+2*z} ${tx+14} ${ty+43} Q${tx+22} ${ty+21} ${tx} ${ty+6} Q${tx-6} ${ty} ${tx+3} ${ty} C${tx+46} ${ty+5} ${389+3*k} ${222+7*z} 363 257 C347 285 296 299 263 287Z`)
+ shape('tail-shade',`M${tx+26} ${ty+7} C${tx+59} ${ty+41} 356 275 275 257 L268 310 L398 297 L402 164 Z`)
+ shape('tail-band',`M${tx+10} ${ty+40} q11 -12 35 -6 M327 ${231+4*z} Q352 ${225+4*z} 365 ${248+5*z}`)
+ shape('tail-glint',`M${tx+14} ${ty+8}q10 6 14 15`)
+ shape('coil-line',`M${40-h} 267 C${40-h} ${222+h} ${113-h} ${211+h} 177 ${207+h} C239 ${203+h} ${338+h} ${206+h} ${337+h} 262 C${336+h} 302 281 321 188 324 C103 326 ${38-h} 307 ${40-h} 267 Z`)
+ shape('rim',`M30 273C90 ${326+h*.55} 248 ${332+h*.4} 339 266L335 346H50Z`)
+ shape('spots',`M${85-h} 222C62 267 94 272 126 265Q141 262 144 238 M163 243Q126 ${312+h} 175 ${294+h}Q196 ${289+h} 202 243 M225 241Q184 ${302+h} 230 ${290+h}Q262 ${284+h} 260 239 M298 226Q273 260 303 249Q328 240 319 223`)
+ move('baseMarks',h*0.45,h*.45)
+ shape('hollow',`M68 ${248+h} C102 ${213+h} 265 ${199+h} 293 ${228+h} C312 ${248+h} 251 ${277+h} 161 ${276+h} C109 ${275+h} 56 ${263+h} 68 ${248+h} Z`)
+ shape('front',`M${80-n*.17} ${262+h} C${132+n} ${287+h} ${286+h} ${279+h} ${297+h} ${237+h} Q${298+h} ${225+h} 277 ${220+h}`)
+ shape('contact',`M${86-n*.17} ${238+h} Q${129+n} ${289+h} ${303+h} ${245+h} Q280 292 221 278H96Z`)
+ shape('neck-line',`M${152+x} ${113+y}C${221+x} ${100+y} ${272+n} ${144+v} ${271+n} ${189+v} C${270+n} ${239+v} ${228+n} ${274+h} 174 ${275+h} C117 ${275+h} ${73-n*.2} ${260+h} ${78-n*.2} ${230+h} C83 ${201+h} 124 ${189+h} 153 ${205+h} C${172+n} ${215+v} ${200+n} ${200+v} ${192+n} ${183+v} Q${187+n} ${169+v} ${137+x} ${153+y} Z`)
+ shape('shadeN',`M63 ${243+h} C125 ${278+h} 242 ${263+v} ${269+n} ${183+v} L${287+n} 270H64Z M${94+x} ${104+y} L${232+x} ${98+y}Q${248+x} ${173+y} ${165+x} ${180+y}Z`)
+ shape('belly',`M${163+x} ${131+y} C${242+x} ${166+v} ${245+n} ${227+v} ${153+n} ${230+h} C106 ${230+h} 91 ${239+h} 118 ${264+h} C101 ${249+h} 102 ${224+h} ${143+n} ${197+v} L${177+n} ${191+v}L${101+x} ${144+y}Z`)
+ shape('ribs',`M${188+n} ${178+v} Q${205+n} ${177+v} ${216+n} ${168+v} M${192+n} ${194+v} Q${209+n} ${198+v} ${221+n} ${192+v} M${176+n} ${208+v} Q${186+n} ${218+v} ${201+n} ${217+v} M${153+n} ${210+v}Q${158+n} ${223+h} ${165+n} ${228+h}`)
+ shape('saddle',`M${257+n} ${132+v} C${210+n} ${144+v} ${233+n} ${173+v} ${274+n} ${175+v} L${279+n} ${136+v}M${278+n} ${194+v} Q${243+n} ${214+v} ${259+n} ${234+v}L${304+n} 208 M96 ${193+h}Q109 ${229+h} 136 ${221+h}L154 ${195+h}Z`)
+ shape('rimN',`M${245+n} ${146+v}Q${259+n} ${160+v} ${260+n} ${175+v} M91 ${230+h}Q95 ${218+h} 107 ${216+h}`)
+ move("neckmarks",n*.68,v*.62)
+ set('head',{transform:`translate(${x} ${y}) rotate(${roll} 145 143)`})
+ const blink=Math.max(pulse(t-1.69,.135),pulse(t-4.67,.145),pulse(t-4.99,.11),ex);
+ const eyes=(id,cx,cy)=>set(id,{transform:`translate(${cx} ${cy}) scale(1 ${1-blink*.97}) translate(${-cx} ${-cy})`,opacity:blink>.71?0:1});
+ move('look',1.6*sin(a+.1),0.8*sin(2*a));eyes('eyeL',81,101);eyes('eyeR',175,105);set('lids',{opacity:blink>.71?1:0})
+ const l=37*length;
+ const u=117-length*(16+6*sin(long*15)),p=139+l;
+ shape('tongueStroke',`M117 139 C${118+1*length} ${139+l*.52} ${u+6*length} ${139+l*.45} ${u} ${p}`)
+ shape('fork',`M${u-4} ${p-5} Q${u-6} ${p+1} ${u-15} ${p+7} Q${u-15} ${p+11} ${u-1} ${p+5} Q${u+7} ${p+19} ${u+8} ${p+14} Q${u+4} ${p+5} ${u+4} ${p-5}`)
+ set('tongue',{opacity:clamp(length*5)});set('fork',{opacity:ease((length-.38)/.35)})
+ set('stars',{opacity:ex,transform:`translate(0 ${-14*ex})`})
+}
+window.pose=pose;pose(.42)
+})();
+const byId = id=>document.getElementById(id);
+let frame=5, trigger=0, touch=false, active=!matchMedia('(prefers-reduced-motion: reduce)').matches, timer;
+function render() {
+ pose((frame%72)/12,(frame-trigger)/12,touch);
+}
+function play(on) {
+ clearInterval(timer);
+ active=on;
+ byId('pausetext').textContent=active?'暂停':'播放';
+ byId('ic').setAttribute('d',active?'M8 5V19M16 5V19':'M7 4L19 12L7 20Z');
+ if(active && !document.hidden) timer=setInterval(()=>{frame++;render()},1000/12);
+}
+function doTrick(tapped){
+ touch=tapped; trigger=frame;play(true);render()
+}
+byId('pause').onclick=()=>play(!active);
+byId('flick').onclick=()=>doTrick(false);
+byId('tap').onclick=()=>doTrick(true);
+document.querySelectorAll('.actor').forEach(el=>el.onclick=()=>doTrick(true));
+byId('theme').onclick=()=>byId('desktop').classList.toggle('day');
+document.addEventListener('visibilitychange',()=>play(active));
+const fixWallpaper=()=>{
+ const wall=document.querySelector('.wall');
+ const sx=(wall.clientHeight/400)/(wall.clientWidth/320);
+ if(!Number.isFinite(sx))return;
+ for(const key of ['sunDisc','moonDisc'])byId(key).setAttribute('transform','translate(80 0) scale('+sx+' 1) translate(-80 0)');
+};
+fixWallpaper();
+new ResizeObserver(fixWallpaper).observe(byId('desktop'));
+render();play(active);
+</script>
+</body></html>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.wkbuddy.mac</string>
+    <key>CFBundleName</key><string>Life Partner</string>
+    <key>CFBundleDisplayName</key><string>Life Partner</string>
+    <key>CFBundleExecutable</key><string>Life Partner</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key><string>local.wkbuddy.mac.navigation</string>
+            <key>CFBundleURLSchemes</key><array><string>lifepartner</string></array>
+        </dict>
+    </array>
+    <key>NSServices</key>
+    <array><dict>
+        <key>NSMenuItem</key><dict><key>default</key><string>Life Partner 中英互译</string></dict>
+        <key>NSMessage</key><string>translateSelection</string>
+        <key>NSPortName</key><string>Life Partner</string>
+        <key>NSSendTypes</key><array><string>public.utf8-plain-text</string></array>
+    </dict></array>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>4.0.0</string>
+    <key>CFBundleVersion</key><string>24</string>
+    <key>NSLocalNetworkUsageDescription</key><string>仅在你开启手机遥控时连接同一局域网内扫码配对的手机。可随时断开。</string>
+    <key>NSAppleEventsUsageDescription</key><string>仅在你使用播放器锁定、定时暂停或进度控制时，向选定的播放器发送播放、暂停或进度指令。</string>
+    <key>NSMicrophoneUsageDescription</key><string>在一句话补记中按住说话时采集语音，松开就停止，不保存录音。</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>只使用本机中文语音识别生成可编辑的记录草稿。设备不支持时可用文字输入。</string>
+    <key>NSCameraUsageDescription</key><string>仅在你开启手势遥控或练习时，使用 Mac 内置摄像头在本机识别手势。不录制、不上传。</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6ef">
+  <meta name="referrer" content="no-referrer">
+  <title>Life Partner · 随身遥控器</title>
+  <link rel="stylesheet" href="/pad.css">
+  <script defer src="/cipher.js"></script><script defer src="/pad.js"></script>
+</head>
+<body>
+<svg class="assets" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="play" viewBox="0 0 32 32"><path fill="currentColor" d="M4 6Q4 4 6 5L18 14Q20 16 18 18L6 27Q4 28 4 26Z"/><path d="M22 6V26M28 6V26" stroke-width="3"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4M5 11L12 4L19 11"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M3 7H7L9 4H15L17 7H21V20H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="qing" viewBox="0 0 118 114">
+    <ellipse cx="52" cy="103" rx="43" ry="6" fill="#264438" opacity=".1"/>
+    <g stroke="#193E35" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M60 91C86 77 100 90 105 71 Q111 59 114 72C113 93 88 102 68 101" fill="#67C798"/>
+      <path d="M17 82C18 55 93 53 94 81C105 108 10 113 12 94Q10 87 17 82" fill="#4EB787"/>
+      <path d="M20 84Q43 97 79 85" fill="none"/>
+      <path d="M36 44C37 63 22 65 30 79C39 93 63 88 70 80C52 75 63 56 66 49" fill="#77D8A8"/>
+      <path d="M46 53C47 67 39 77 55 83L64 82Q57 72 65 55" fill="#FFF1BD" stroke="none"/>
+      <path d="M29 23Q14 42 27 54C51 70 97 60 98 41C99 19 44 2 29 23Z" fill="#8EE2AD"/>
+      <path d="M28 48C49 57 80 49 95 47C86 64 38 66 28 48" fill="#FFF1BD" stroke="none"/>
+      <path d="M38 27Q43 21 51 22" fill="none" stroke="white" stroke-width="4"/>
+      <path d="M80 46Q84 49 88 46" fill="none"/>
+      <path d="M85 50L92 58L91 63M92 58L98 59" fill="none" stroke="#ED6D67" stroke-width="2.6"/>
+      <path d="M13 35L9 29M18 24L16 16M101 18L106 11" stroke="#E4A22B"/>
+    </g>
+    <g fill="#163E32"><ellipse cx="59" cy="38" rx="4" ry="5.8"/><ellipse cx="89" cy="37" rx="2.9" ry="4.8"/></g>
+    <g fill="white"><circle cx="60" cy="36" r="1.5"/><circle cx="89" cy="35" r="1.2"/></g>
+    <ellipse cx="53" cy="46" rx="6.5" ry="3.2" fill="#FFA299"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <div class="brand"><svg><use href="#qing"/></svg><div><b>Life Partner</b><span id="connection">正在连接你的 Mac</span></div></div>
+    <button class="quiet" id="disconnect" hidden>断开</button>
+  </header>
+  <section id="pair" class="pair">
+    <svg class="snake" role="img" aria-label="小青"><use href="#qing"/></svg>
+    <p class="eyebrow">LIFE PARTNER</p>
+    <h1 id="pairTitle">正在找你的 Mac…</h1>
+    <output id="code" hidden></output>
+    <p id="pairHint">请保持手机和 Mac 在同一个局域网。</p>
+  </section>
+  <div id="pad" hidden>
+    <div class="intro"><h1>随身遥控器</h1><p>随时收起电脑上的遥控面板，连接会保留。</p></div>
+    <nav aria-label="功能">
+      <button data-tab="control" class="selected">遥控</button>
+      <button data-tab="life">记录</button>
+      <button data-tab="exchange">传输</button>
+      <button data-tab="screen">屏幕</button>
+    </nav>
+    <div data-page="control">
+      <aside id="jobBar" hidden>
+        <svg aria-hidden="true"><use href="#qing"/></svg>
+        <div><b id="jobTitle"></b><span id="jobSummary"></span></div>
+        <button id="jobShow">查看</button>
+      </aside>
+      <section id="jobList" class="card" hidden>
+        <div class="section-title"><h2>值班记录</h2><button id="silence">静默</button></div>
+        <div id="jobItems"></div>
+        <p>点击任务在 Mac 上定位，确认操作请回到电脑前。</p>
+      </section>
+      <div class="columns">
+        <section class="card media" id="handset">
+          <div id="deck" hidden>
+            <div class="section-title"><h2 id="deckTitle"></h2><button id="lockDeck" aria-pressed="false">固定</button></div>
+            <div id="deckKeys"></div>
+            <p id="deckInfo" role="status"></p>
+          </div>
+          <p id="targetInfo" hidden>已锁定播放器 · 音量仍跟随系统</p>
+          <div id="standard">
+          <div class="section-title"><h2>媒体控制</h2><svg class="icon"><use href="#vol"/></svg></div>
+          <div data-allow="media">
+            <div class="playback">
+              <button data-key="down" aria-label="调低音量"><strong>−</strong>小声</button>
+              <button data-key="play" class="primary"><svg class="icon"><use href="#play"/></svg>播放 / 暂停</button>
+              <button data-key="up" aria-label="调高音量"><strong>+</strong>大声</button>
+            </div>
+            <div class="row">
+              <button data-key="previous"><svg class="icon"><use href="#arrow"/></svg>上滑</button>
+              <button data-key="next"><svg class="icon flip"><use href="#arrow"/></svg>下滑</button>
+              <button data-key="mute"><svg class="icon"><use href="#mute"/></svg>静音</button>
+            </div>
+          </div>
+          <p data-needs="media" hidden>在 Mac 上允许「媒体与上下翻页」。</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="section-title"><h2>触控区</h2><span id="trackHint">单指滑动</span></div>
+          <div class="segments" id="modes"><button data-mode="scroll" class="selected">滚动页面</button><button data-mode="move">移动鼠标</button></div>
+          <div id="track" role="application" aria-label="指尖触控板">
+            <div id="trackLabel">在这里上下滑动</div>
+          </div>
+          <p id="touchTip">将 Mac 的鼠标放在要滚动的页面上。</p>
+        </section>
+      </div>
+      <section class="card" data-allow="player" hidden>
+        <div class="field">
+          <label for="targetPlayer">播放目标</label>
+          <select id="targetPlayer">
+            <option value="system">系统播放键</option>
+            <option value="com.apple.Music">音乐</option>
+            <option value="com.spotify.client">Spotify</option>
+            <option value="com.apple.QuickTimePlayerX">QuickTime Player</option>
+            <option value="org.videolan.vlc">VLC</option>
+          </select>
+        </div>
+        <p>先在 Mac 打开播放器。锁定后切换应用也能控制它。</p>
+      </section>
+      <section class="card" data-allow="reading" hidden>
+        <div class="section-title"><h2>自动阅读</h2><span id="readingRate"></span></div>
+        <div class="row">
+          <button data-read="slower">慢一点</button>
+          <button class="primary" data-read="start" id="readToggle">开始</button>
+          <button data-read="faster">快一点</button>
+        </div>
+        <p>把鼠标放在已允许的浏览器正文上。点击页面或手动滚动即停。</p>
+      </section>
+      <section class="card" data-allow="actions" hidden>
+        <h2>我的组合</h2><div id="actions" class="chips"></div>
+        <p id="actionHint">在 Mac 组合编辑器里允许配对手机运行。</p>
+      </section>
+    </div>
+    <div data-page="life" hidden>
+      <section class="card">
+        <div class="section-title"><h2>今天的生活</h2><span id="weekday"></span></div>
+        <div data-allow="records" hidden>
+          <div id="counts" class="counts">
+            <button data-record="0">喝水 <b></b></button><button data-record="1">尿尿 <b></b></button>
+            <button data-record="2">拉屎 <b></b></button><button data-record="4">吸烟 <b></b></button>
+          </div>
+          <label class="field">烟包 <select id="packs"></select></label>
+          <p>轻触卡片记一次，改时间和撤回请在 Mac 上操作。</p>
+        </div>
+        <p data-needs="records">在 Mac 上允许「今日记录与记账」。</p>
+      </section>
+      <section class="card" data-allow="records" hidden>
+        <div class="section-title"><h2>记一笔</h2><strong id="spent"></strong></div>
+        <div class="form">
+          <input id="amount" inputmode="decimal" placeholder="¥ 0.00" aria-label="金额" maxlength="11">
+          <select id="category" aria-label="分类"><option>餐饮</option><option>交通</option><option>购物</option><option>娱乐</option><option>日用</option><option>其他</option></select>
+          <button id="cost" class="primary">记下</button>
+        </div>
+      </section>
+    </div>
+    <div data-page="exchange" hidden>
+      <div class="columns">
+        <section class="card">
+          <h2>双向剪贴板</h2>
+          <p data-needs="clipboard">在 Mac 上允许「双向剪贴板」。</p>
+          <div data-allow="clipboard" hidden>
+            <textarea id="text" rows="5" maxlength="32000" autocomplete="off" placeholder="粘贴要发给 Mac 的文字"></textarea>
+            <div class="row"><button id="pull">取 Mac 文字</button><button id="push" class="primary">发到 Mac</button></div>
+            <button id="copy" class="quiet wide">复制到手机</button>
+            <p>只在点击后传输纯文本。不要发送验证码或密码。</p>
+          </div>
+        </section>
+        <section class="card">
+          <h2>桌宠背包</h2>
+          <p data-needs="files">在 Mac 上允许「照片与文件」。</p>
+          <div data-allow="files" hidden>
+            <button id="photo" class="primary wide">从手机选一张照片</button>
+            <input type="file" id="upload" accept="image/*" hidden>
+            <p>大图会在手机端缩小后发送。</p>
+            <hr>
+            <div id="file">等待 Mac 分享文件</div>
+            <button id="saveFile" hidden class="wide">保存到手机</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div data-page="screen" hidden>
+      <section class="card" data-allow="replay" hidden>
+        <div class="section-title"><h2>刚才那句</h2><button id="getLines">读取最近字幕</button></div>
+        <div id="captionLines"></div>
+        <p>切到其他页面后，本页的文字会清空。</p>
+      </section>
+      <section class="card">
+        <h2>小青在盯着</h2>
+        <p data-needs="watch">在 Mac 上允许「监测进度」。</p>
+        <div data-allow="watch" class="totals" hidden>
+          <div><b id="waiting">0</b>进行中</div><div><b id="paused">0</b>暂停</div><div><b id="done">0</b>今日完成</div>
+        </div>
+      </section>
+      <section class="card">
+        <h2>看一眼 Mac</h2>
+        <div data-allow="screenshot" hidden>
+          <div class="row"><button id="shot"><svg class="icon"><use href="#cam"/></svg>请求主屏截图</button><button id="saveShot" hidden>保存截图</button></div>
+          <p id="shotHint">每次都需在 Mac 上确认。</p>
+          <img class="preview" id="shotView" alt="本次请求的主屏截图" hidden>
+        </div>
+        <p data-needs="screenshot">在 Mac 上允许「主屏截图」。</p>
+        <hr>
+        <div data-allow="region" hidden>
+          <button id="view" class="primary wide" disabled>等待 Mac 框选画面</button>
+          <img class="preview" id="video" alt="Mac 分享的选区" hidden>
+        </div>
+        <p data-needs="region">在 Mac 上允许「实时选区」并框选要看的地方。</p>
+      </section>
+    </div>
+    <footer>仅本次连接 · 关闭网页后请在 Mac 上断开</footer>
+  </div>
+</main>
+<aside id="toast" role="status" aria-live="polite" hidden></aside>
+</body>
+</html>

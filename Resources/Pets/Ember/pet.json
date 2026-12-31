@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "小烟卷",
+  "frameWidth": 288,
+  "frameHeight": 512,
+  "fps": 5,
+  "states": {
+    "idle": [0],
+    "tap": [1, 1, 2, 1, 0],
+    "drag": [2],
+    "remind": [3]
+  },
+  "greetings": ["抬头看看窗外吧。", "慢慢来，今天也辛苦啦。", "歇一会儿，伸个懒腰。"],
+  "cycle": {
+    "seconds": 180,
+    "fromY": 130,
+    "toY": 356,
+    "overlay": [4, 5, 6, 7, 8, 9, 10, 11],
+    "rotation": 8
+  }
+}

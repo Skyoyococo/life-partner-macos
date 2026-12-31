@@ -1,0 +1,21 @@
+name: Verify the macOS build
+
+# Local draft. An explicit manual run is required, even after the repository is hosted.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the source set, run tests and verify an ad hoc package
+        run: |
+          swift --version
+          ./Scripts/release.sh --ci

@@ -1,0 +1,24 @@
+Life Partner 4.0 · 本地评审版 / Local review copy
+
+© 2026 Life Partner 项目原创内容的权利人。保留所有权利。
+
+目前尚未选定公开许可证。本通知不向公众授予复制、修改、再分发或商业使用
+本项目原创代码、文档、角色、美术、图标或品牌的许可。法律另有规定或权利人
+另行授权的情形除外。文件可被阅读不代表项目已经开源。
+
+随附的第三方组件仍按各自的许可证使用。手机遥控页面使用的
+@noble/ciphers 的版权与 MIT 许可全文位于 Resources/Phone/LICENSE.txt。
+
+© 2026 the respective rights holders of original Life Partner material.
+All rights reserved.
+
+No public license has been selected. This notice grants no public permission
+to copy, modify, redistribute or commercially use the original code,
+documentation, characters, artwork, icons or branding, except as permitted
+by applicable law or separate authorization. This is not an open-source
+release.
+
+Third-party components remain subject to their own licenses. See
+Resources/Phone/LICENSE.txt for the copyright and MIT license of
+@noble/ciphers used by the local phone remote. In the app bundle the same
+notice is under Contents/Resources/Phone/LICENSE.txt.

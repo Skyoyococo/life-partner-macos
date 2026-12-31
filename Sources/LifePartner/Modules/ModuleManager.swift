@@ -126,7 +126,8 @@ import SwiftUI
         let captures = app.capture.live
         if module.introduced != nil, let state = work.plus[module]?.activity {
             switch module {
-            case .timePrice: return state + "。将停止识别和提醒，保留已设置的项目。"
+            case .carryOver: return state + "。行李副本会保留到下次检查，仍需取回请稍后重新启用。"
+            case .timePrice, .contextAlerts: return state + "。将停止识别和提醒，保留已设置的项目。"
             default: return state + "。关闭将停止当前任务，未保存的内容会丢失。"
             }
         }
@@ -414,7 +415,7 @@ private struct ModulePanel: View {
                 VStack(spacing: 8) {
                     HStack {
                         Image(systemName: "magnifyingglass").foregroundStyle(Color.lpMuted)
-                        TextField(manager.newOnly ? "搜索 8 项新功能" : "搜索全部模块和工具", text: $manager.filter)
+                        TextField(manager.newOnly ? "搜索 11 项新功能" : "搜索全部模块和工具", text: $manager.filter)
                             .textFieldStyle(.plain)
                         if !manager.filter.isEmpty {
                             Button {
@@ -448,7 +449,7 @@ private struct ModulePanel: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: recent ? "sparkles" : section?.symbol ?? "square.grid.2x2").frame(width: 17)
-                Text(recent ? "4.2 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
+                Text(recent ? "4.3 新功能" : section?.rawValue ?? "全部模块").fontWeight(chosen ? .semibold : .regular)
                 Spacer(minLength: 1)
                 Text("\(modules.count)").font(.caption.monospacedDigit())
             }.padding(.horizontal, 10).frame(height: 36)
@@ -465,6 +466,7 @@ private struct ModulePanel: View {
     private static let recent = [
         ("4.1", "截图、识别与价格"),
         ("4.2", "等待与播放控制"),
+        ("4.3", "记忆、提醒与暂存"),
     ].map { version, label in
         Section(
             id: version + "  ·  " + label, modules: PartnerModule.additions.filter { $0.introduced == version })

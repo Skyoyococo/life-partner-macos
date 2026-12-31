@@ -3,10 +3,11 @@ import Foundation
 import SQLite3
 
 public enum MemorySource: String, CaseIterable, Codable, Identifiable, Sendable {
-    case manual, clip, ocr, word, caption, note, bookmark, bag, checkpoint, desk, download
+    case manual, clip, ocr, word, caption, note, bookmark, bag, checkpoint, desk, download, solution
     public var id: String { rawValue }
     public var title: String {
         switch self {
+        case .solution: "经验"
         case .manual: "手记"
         case .clip: "剪贴板"
         case .ocr: "截图取字"
@@ -22,6 +23,7 @@ public enum MemorySource: String, CaseIterable, Codable, Identifiable, Sendable 
     }
     public var icon: String {
         switch self {
+        case .solution: "lightbulb"
         case .manual: "pencil"
         case .clip: "doc.on.clipboard"
         case .ocr: "text.viewfinder"
@@ -138,6 +140,7 @@ public final class MemoryIndex {
               num INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, stamp REAL NOT NULL,
               title TEXT NOT NULL, body TEXT NOT NULL, tags TEXT NOT NULL, kind TEXT NOT NULL,
               pinned INTEGER NOT NULL, normalized TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS solution_art (id TEXT PRIMARY KEY, image BLOB NOT NULL);
             CREATE INDEX IF NOT EXISTS by_stamp ON notes(pinned DESC,stamp DESC);
             """)
         if preferFTS {
@@ -177,7 +180,9 @@ public final class MemoryIndex {
     private static func text(_ s: OpaquePointer, _ n: Int32) -> String {
         sqlite3_column_text(s, n).map { String(cString: $0) } ?? ""
     }
-    private func query(_ sql: String, _ bindings: [String] = [], row: (OpaquePointer) throws -> Void = { _ in })
+    private func query(
+        _ sql: String, _ bindings: [String] = [], blob: Data? = nil, row: (OpaquePointer) throws -> Void = { _ in }
+    )
         throws
     {
         var statement: OpaquePointer?
@@ -189,6 +194,14 @@ public final class MemoryIndex {
                     statement, Int32(index + 1), text, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
                     == SQLITE_OK
             else { throw failure() }
+        }
+        if let blob {
+            let status = blob.withUnsafeBytes { bytes in
+                sqlite3_bind_blob(
+                    statement, Int32(bindings.count + 1), bytes.baseAddress, Int32(bytes.count),
+                    unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+            }
+            guard status == SQLITE_OK else { throw failure() }
         }
         while true {
             switch sqlite3_step(statement) {
@@ -220,6 +233,23 @@ public final class MemoryIndex {
         }
     }
     public func save(_ item: MemoryNote) throws {
+        try save(item, art: nil, replace: false)
+    }
+    public func saveSolution(_ item: Solution, art: Data? = nil) throws {
+        guard let note = item.note, art.map({ (1...1_048_576).contains($0.count) }) != false
+        else { throw LedgerError("请写下问题与解法。正文共限 32 KiB，附图限 1 MiB。") }
+        try save(note, art: art, replace: true)
+    }
+    public func solutionArt(_ id: UUID) throws -> Data? {
+        var result: Data?
+        try query("SELECT image FROM solution_art WHERE id=? AND length(image)<=1048576", [id.uuidString]) {
+            stmt in
+            let length = Int(sqlite3_column_bytes(stmt, 0))
+            if length > 0, let ptr = sqlite3_column_blob(stmt, 0) { result = Data(bytes: ptr, count: length) }
+        }
+        return result
+    }
+    private func save(_ item: MemoryNote, art: Data?, replace: Bool) throws {
         guard item.valid else { throw LedgerError("请填写正文，正文限 32 KiB，标题和标签请写短一些。") }
         try transaction {
             let id = item.id.uuidString
@@ -242,6 +272,16 @@ public final class MemoryIndex {
                 ])
             if n == 0 { n = sqlite3_last_insert_rowid(db) }
             try addIndex(n, normalized)
+            if replace || item.origin != .solution {
+                try query("DELETE FROM solution_art WHERE id=?", [id])
+                if let art {
+                    guard
+                        try scalar("SELECT COALESCE(sum(length(image)),0) FROM solution_art") + Int64(art.count)
+                            <= 25_165_824
+                    else { throw LedgerError("经验附图已达 24 MiB 上限。请取消附图或删除旧图。") }
+                    try query("INSERT INTO solution_art(id,image) VALUES(?,?)", [id], blob: art)
+                }
+            }
         }
     }
     public func remove(_ id: UUID) throws {
@@ -249,6 +289,7 @@ public final class MemoryIndex {
             let n = try scalar("SELECT num FROM notes WHERE id=?", [id.uuidString])
             if n > 0 {
                 try deleteIndex(n)
+                try query("DELETE FROM solution_art WHERE id=?", [id.uuidString])
                 try query("DELETE FROM notes WHERE num=?", [String(n)])
             }
         }
@@ -256,10 +297,53 @@ public final class MemoryIndex {
     public func clear() throws {
         try transaction {
             if usesFTS { try execute("DELETE FROM finder") } else { try execute("PRAGMA user_version=0") }
-            try execute("DELETE FROM notes")
+            try execute("DELETE FROM solution_art; DELETE FROM notes")
         }
         try execute("VACUUM")
     }
+    /// Read text candidates only. The optional image is fetched separately
+    /// when one result is opened, and never participates in the FTS index.
+    public func recall(_ request: String) throws -> [SolutionMatch] {
+        let terms = ErrorTerms(request)
+        if request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return try search("", source: .solution).prefix(12).map { SolutionMatch($0, score: 0) }
+        }
+        var sql = "SELECT id,stamp,title,body,tags,pinned FROM notes WHERE kind=?"
+        var binds = [MemorySource.solution.rawValue]
+        if usesFTS, !terms.tokens.isEmpty {
+            // Restrict the candidates before ranking. Otherwise a busy journal
+            // can push every solution out of the bounded shortlist.
+            sql += """
+                 AND num IN (
+                    SELECT finder.rowid FROM finder
+                    JOIN notes AS candidate ON candidate.num = finder.rowid
+                    WHERE finder MATCH ? AND candidate.kind = ?
+                    ORDER BY finder.rank LIMIT 192
+                )
+                """
+            binds.append(terms.tokens.map { "\"" + $0 + "\"*" }.joined(separator: " OR "))
+            binds.append(MemorySource.solution.rawValue)
+        }
+        var best = [SolutionMatch]()
+        try query(sql + " ORDER BY pinned DESC,stamp DESC", binds) { s in
+            try Task.checkCancellation()
+            guard let id = UUID(uuidString: Self.text(s, 0)) else { return }
+            let item = MemoryNote(
+                Self.text(s, 2), body: Self.text(s, 3), tags: Self.text(s, 4), origin: .solution,
+                pinned: sqlite3_column_int(s, 5) == 1,
+                date: Date(timeIntervalSince1970: sqlite3_column_double(s, 1)), id: id)
+            guard let entry = Solution(item) else { return }
+            let score = max(terms.score(entry.problem), terms.score(entry.title + " " + entry.tags))
+            guard score > 0 else { return }
+            let index = best.firstIndex { $0.score < score } ?? best.count
+            if index < 12 {
+                best.insert(SolutionMatch(item, score: score), at: index)
+                if best.count > 12 { best.removeLast() }
+            }
+        }
+        return best
+    }
+
     public func search(
         _ text: String, source: MemorySource? = nil, pinned: Bool = false, since: Date? = nil, offset: Int = 0
     ) throws -> [MemoryNote] {

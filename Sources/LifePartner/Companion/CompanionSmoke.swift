@@ -33,7 +33,7 @@
         precondition(FirstLaunch.seedIfNew(hasLedger: false, defaults: defaults))
         let fresh = ModuleManager(app, defaults: defaults)
         precondition(fresh.policy == WorkspacePreset.light.policy)
-        print("PASS 4.2 new install, upgrade from full/custom, next launch and unchanged keys / layout")
+        print("PASS 4.3 new install, upgrade from full/custom, next launch and unchanged keys / layout")
     }
 
     @MainActor func testCompanions(_ app: AppDelegate, snapshot: (NSView, String) -> Void) async {
@@ -158,12 +158,12 @@
         m.set(.receipt, enabled: true)
         if ProcessInfo.processInfo.environment["LP_FAST"] != "1" {
             let camera = w.plus.resolve(.cameraScan) as! CameraScan
-            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 4.2")
+            let fixture = exampleImage(["示例收据", "视频会员", "¥39.00"], code: "Life Partner 4.3")
             camera.accept(fixture, source: nil)
             for _ in 0..<960 where camera.recognizing { try? await Task.sleep(for: .milliseconds(75)) }
             precondition(
                 !camera.running && !camera.recognizing && camera.frame == nil
-                    && camera.codes == ["Life Partner 4.2"] && camera.reading.prices.contains(3900),
+                    && camera.codes == ["Life Partner 4.3"] && camera.reading.prices.contains(3900),
                 camera.message + " / " + camera.output)
             await shot(.cameraScan)
             w.windows.close("cameraScan")
@@ -243,6 +243,104 @@
             precondition(result == true, "Template is not valid \(String(describing:issue))")
         }
         print("PASS 4.2 player panels, AppleScript compilation and preview guard")
+        let notebook = w.plus.resolve(.solutions) as! Solutions
+        notebook.show()
+        notebook.draft = Solution(
+            "EADDRINUSE 127.0.0.1 8080", fix: "把开发服务切到空闲端口，重新启动。", tags: "端口 开发", title: "本地服务启动失败")
+        notebook.photo = ImageOps.data(
+            exampleImage(["本地服务启动失败", "Error: EADDRINUSE", "127.0.0.1:8080"]), jpeg: 0.8)
+        notebook.savePhoto = true
+        notebook.commit()
+        for _ in 0..<120 where notebook.hits.isEmpty { try? await Task.sleep(for: .milliseconds(30)) }
+        precondition(notebook.hits.count == 1, notebook.message)
+        notebook.search = "ERROR EADDRINUSE port 8080"
+        notebook.refresh()
+        notebook.preview(notebook.hits[0].item)
+        for _ in 0..<120 where notebook.selectedImage == nil { try? await Task.sleep(for: .milliseconds(30)) }
+        precondition(notebook.selectedImage != nil)
+        await shot(.solutions)
+        w.memory.show()
+        precondition(w.memory.session?.db === notebook.reader)
+        m.set(.memory, enabled: false)
+        precondition(w.plus[.solutions] == nil && notebook.photo == nil && notebook.selectedImage == nil)
+        m.set(.memory, enabled: true)
+        print("PASS 4.3 solution search, optional local image, shared journal release")
+        let alerts = w.plus.resolve(.contextAlerts) as! ContextAlerts
+        alerts.show()
+        alerts.appID = "preview.example.app"
+        alerts.appName = "日历"
+        alerts.note = "确认下周调休"
+        alerts.add()
+        alerts.kind = .volume
+        alerts.target = "test-mount"
+        alerts.name = "随身盘"
+        alerts.note = "备份本周的摄影素材"
+        alerts.repeating = true
+        alerts.add()
+        precondition(alerts.rules.count == 2 && !alerts.observing)
+        await shot(.contextAlerts)
+        alerts.signal(app: "preview.example.other")
+        precondition(alerts.rules.count == 2)
+        alerts.signal(app: "preview.example.app")
+        precondition(alerts.rules.count == 1)
+        alerts.signal(volume: "test-mount")
+        precondition(alerts.rules.count == 1)
+        m.set(.contextAlerts, enabled: false)
+        precondition(w.plus[.contextAlerts] == nil && alerts.rules.isEmpty)
+        m.set(.contextAlerts, enabled: true)
+        print("PASS 4.3 event rules, once and repeat")
+        let suitcase = w.plus.resolve(.carryOver) as! CarryOver
+        app.clipboard.setEnabled(true)
+        precondition(app.clipboard.restoreTemporary("仅历史记录"))
+        precondition(!app.clipboard.restoreTemporary("123456"))
+        precondition(w.bag.store(.text("重启后取回的内容")))
+        let localFile = folder.appendingPathComponent("example.txt")
+        let fileMarker = Data("example content".utf8)
+        try! fileMarker.write(to: localFile)
+        precondition(w.bag.store(.file(localFile)))
+        w.capture.edit(NSBitmapImageRep(cgImage: image), pinned: true)
+        let priorBoard = w.board.changeCount
+        let watch = WatchSettings(
+            rule: .appears("编译通过"), seconds: 5, preview: false, pastime: .game, flowID: "must-not-restore")
+        let recipe = WatchDraft(watch).confirmed!
+        precondition(recipe.rule == watch.rule && recipe.flowID == nil)
+        let form = WatchForm()
+        form.restore(recipe)
+        precondition(form.value?.rule == watch.rule && form.value?.pastime == .game)
+        suitcase.show()
+        precondition(suitcase.selected.isEmpty)
+        suitcase.selected = Set(
+            suitcase.choices.filter { [.clip, .text, .pin, .file].contains($0.kind) }.map(\.id))
+        precondition(suitcase.selected.count == 4)
+        await shot(.carryOver)
+        suitcase.pack()
+        precondition(suitcase.selected.isEmpty && suitcase.manifest?.parts.count == 4, suitcase.message)
+        let archivedFile = suitcase.manifest!.parts.first { $0.kind == .file }!
+        precondition(try! suitcase.archive.payload(archivedFile) == Data(localFile.path.utf8))
+        app.clipboard.clear()
+        w.bag.clearTemporary()
+        w.capture.editors.last?.close()
+        suitcase.selected = Set(suitcase.manifest!.parts.map(\.id))
+        suitcase.restore()
+        precondition(
+            suitcase.selected.isEmpty && app.clipboard.items == ["仅历史记录"] && w.board.changeCount == priorBoard)
+        precondition(w.bag.items.count == 2 && w.capture.editors.last?.canvas.pinned == true)
+        precondition(
+            w.bag.items.contains {
+                if case .file(let u) = $0.payload { return localFile.path == u.path }
+                return false
+            })
+        w.capture.editors.last?.close()
+        suitcase.clear()
+        precondition(suitcase.activity == nil)
+        precondition(try! Data(contentsOf: localFile) == fileMarker)
+        app.clipboard.clear()
+        app.clipboard.setEnabled(false)
+        w.bag.clearTemporary()
+        m.set(.carryOver, enabled: false)
+        precondition(w.plus[.carryOver] == nil && w.windows["carryOver"] == nil)
+        m.set(.carryOver, enabled: true)
+        print("PASS 4.3 opt-in case, private clip history, flattened pins and watch draft")
         m.showNew()
         try? await Task.sleep(for: .milliseconds(220))
         precondition(m.matches() == Set(PartnerModule.additions))

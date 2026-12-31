@@ -30,6 +30,12 @@ actor JournalReader {
         case .clear: try store.clear()
         }
     }
+    func recall(_ text: String) throws -> [SolutionMatch] { try database().recall(text) }
+    func art(_ id: UUID) throws -> Data? { try database().solutionArt(id) }
+    func file(_ item: Solution, art: Data?) throws {
+        try Task.checkCancellation()
+        try database().saveSolution(item, art: art)
+    }
     func close() { db = nil }
     #if DEBUG
         var isConnected: Bool { db != nil }
@@ -144,7 +150,11 @@ struct MemorySearch: Equatable, Sendable {
     private var closed = false
     init(_ work: Workbench) {
         self.work = work
-        db = JournalReader(work.root)
+        if work.root == nil, let child = work.plus[.solutions] as? Solutions {
+            db = child.reader
+        } else {
+            db = JournalReader(work.root)
+        }
     }
     func close() {
         guard !closed else { return }
@@ -152,7 +162,7 @@ struct MemorySearch: Equatable, Sendable {
         job?.cancel()
         job = nil
         let reader = db
-        Task { await reader.close() }
+        if (work.plus[.solutions] as? Solutions)?.reader !== reader { Task { await reader.close() } }
         editor = nil
         hits.removeAll()
         selected = nil
@@ -265,6 +275,7 @@ struct MemorySearch: Equatable, Sendable {
         Task { [weak self] in
             do {
                 try await reader.edit(change)
+                (self?.work.plus[.solutions] as? Solutions)?.memoryChanged(change)
                 guard let self, !closed else { return }
                 saving = false
                 editor = nil

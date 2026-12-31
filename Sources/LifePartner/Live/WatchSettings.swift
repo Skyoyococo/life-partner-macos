@@ -106,6 +106,23 @@ struct WatchSettings {
             flowID: after.indexOfSelectedItem > 0 ? flowIDs[after.indexOfSelectedItem - 1] : nil)
     }
 
+    func restore(_ saved: WatchSettings) {
+        switch saved.rule {
+        case .appears(let text):
+            mode.selectItem(at: 1)
+            target.stringValue = text
+        case .disappears(let text):
+            mode.selectItem(at: 2)
+            target.stringValue = text
+        case .change(let value):
+            mode.selectItem(at: 0)
+            sensitivity.selectItem(at: thresholds.firstIndex(of: value) ?? 1)
+        }
+        interval.selectItem(at: times.firstIndex(of: saved.seconds) ?? 1)
+        preview.state = saved.preview ? .on : .off
+        during.selectItem(at: Pastime.allCases.firstIndex(of: saved.pastime) ?? 0)
+        update()
+    }
     func request(source: String, workflows: [(String, String)] = []) -> WatchSettings? {
         flowIDs = workflows.map(\.0)
         for (i, opt) in workflows.enumerated() { after.addItem(withTitle: "\(i+1). \(opt.1)") }

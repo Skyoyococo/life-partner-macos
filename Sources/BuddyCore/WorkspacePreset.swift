@@ -27,7 +27,7 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
         case .work:
             [
                 .macStatus, .windowMagic, .fileUse, .clipboard, .queue, .drawer, .downloads, .desk, .interruption,
-                .inputRules,
+                .inputRules, .contextAlerts, .carryOver,
             ]
         case .capture:
             [
@@ -35,7 +35,7 @@ public enum ModuleArea: String, CaseIterable, Identifiable, Sendable {
                 .tutorial,
             ]
         case .habits:
-            [.reminders, .quickLog, .dictation, .receipt, .earnings, .timePrice, .memory, .games]
+            [.reminders, .quickLog, .dictation, .receipt, .earnings, .timePrice, .memory, .solutions, .games]
         case .devices:
             [
                 .phone, .adaptive, .player, .gestures, .audio, .guardDesk, .cameraScan, .episode, .musicFocus,
@@ -147,6 +147,9 @@ extension PartnerModule {
         case .episode: "按集数或画面信号停止连播，按需请求睡眠"
         case .musicFocus: "视频播放时暂停音乐，结束后再询问是否继续"
         case .moveButton: "把播放器控件带到已配对的手机上"
+        case .solutions: "把问题截图和解决办法配对，按相似报错找回"
+        case .contextAlerts: "下次切到应用、打开指定文件或接入磁盘时提醒"
+        case .carryOver: "重启前带走勾选的临时内容，恢复前逐项确认"
         case .pet: "召唤、换角色、休息与提醒气泡"
         case .volume: "在桌宠身上滚动以调节系统音量"
         case .wheel: "按住小青，滑向一个工具后松手"

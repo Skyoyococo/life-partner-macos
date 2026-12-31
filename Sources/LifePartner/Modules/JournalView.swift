@@ -27,7 +27,7 @@ struct JournalView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                DeskTitle("私人记忆", "books.vertical", "只保存主动写入的文字 · 本机明文存储")
+                DeskTitle("私人记忆", "books.vertical", "主动保存的文字与附图 · 本机明文存储")
                 Spacer()
                 if modules.allows(.clipboard) {
                     Button("从剪贴板…") { session.work.memory.fromClipboard() }
@@ -161,7 +161,7 @@ struct JournalView: View {
                 Button("取消", role: .cancel) {}
                 Button("清空", role: .destructive) { session.update(.clear) }
             } message: {
-                Text("此操作无法撤销。原有便签、单词本和生活账本不会改变。")
+                Text("经验和附图也会删除，此操作无法撤销。原有便签、单词本和生活账本不会改变。")
             }
     }
     private func detail(_ item: MemoryNote) -> some View {
@@ -202,7 +202,17 @@ struct JournalView: View {
                         session.editor = MemoryNote(item.title, body: item.body, origin: item.origin)
                     }.buttonStyle(.borderedProminent)
                 } else {
-                    Button("编辑") { session.editor = item }
+                    if item.origin == .solution {
+                        Button("查看经验…") {
+                            guard modules.allows(.solutions) else {
+                                modules.show("solutions")
+                                return
+                            }
+                            (session.work.plus.resolve(.solutions) as? Solutions)?.openSaved(item)
+                        }
+                    } else {
+                        Button("编辑") { session.editor = item }
+                    }
                     Button {
                         deleting = item
                     } label: {

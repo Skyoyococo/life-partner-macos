@@ -2,7 +2,7 @@ import AppKit
 import BuddyCore
 import UniformTypeIdentifiers
 
-/// Only a preference crosses launches. Pasteboard contents stay in a bounded in-memory list.
+/// Bounded in-memory list. Carry-over is a separate, per-item opt-in.
 @MainActor final class ClipboardHistory: NSObject {
     static let limit = 40
     private static let preference = "clipboard.captureText"
@@ -98,10 +98,7 @@ import UniformTypeIdentifiers
             let value = board.string(forType: .string), observed == board.changeCount, monitoring,
             value.utf8.count <= 32768
         else { return }
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, trimmed.range(of: "^[0-9]{4,8}$", options: .regularExpression) == nil else {
-            return
-        }
+        guard Self.recordable(value) else { return }
         remember(value)
         historyChanged(items, value)
         panel?.body.reload()
@@ -227,6 +224,20 @@ import UniformTypeIdentifiers
         board.prepareForNewContents(with: .currentHostOnly)
         if !pending.items.isEmpty { board.writeObjects(pending.items) }
         generation = board.changeCount
+    }
+    static func recordable(_ value: String) -> Bool {
+        let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !text.isEmpty && value.utf8.count <= 32_768 && !value.contains("\0")
+            && text.range(of: "^[0-9]{4,8}$", options: .regularExpression) == nil
+    }
+    func restoreTemporary(_ value: String) -> Bool {
+        guard enabled, moduleEnabled, !suspended, !pasting, Self.recordable(value),
+            items.count < Self.limit || items.contains(value)
+        else { return false }
+        remember(value)
+        historyChanged(items, nil)
+        panel?.body.reload()
+        return true
     }
     private func remember(_ value: String) {
         items.removeAll { $0 == value }

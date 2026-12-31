@@ -326,6 +326,12 @@ final class ShotPanel: NSPanel, NSWindowDelegate {
         get { actions.extraMenu }
         set { actions.extraMenu = newValue }
     }
+    func carryPNG() throws -> Data {
+        guard canShare, canvas.image.size.width * canvas.image.size.height <= 8_000_000 else {
+            throw CocoaError(.fileWriteOutOfSpace)
+        }
+        return try canvas.png()
+    }
     func companionImage() -> CGImage? {
         guard canShare else { return nil }
         endAnalysis()

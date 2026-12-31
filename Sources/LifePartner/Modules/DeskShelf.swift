@@ -81,10 +81,8 @@ import SwiftUI
             guard let shot = pair.1 as? ShotPanel, let url = pinURL(preset.id, key), shot.canvas.pinned,
                 preset.slots.contains(where: { $0.tag == key })
             else { continue }
-            let size = shot.canvas.image.size
-            guard size.width * size.height <= 8_000_000 else { throw CocoaError(.fileWriteOutOfSpace) }
             try autoreleasepool {
-                let data = try shot.canvas.png()
+                let data = try shot.carryPNG()
                 guard data.count <= budget else { throw CocoaError(.fileWriteOutOfSpace) }
                 budget -= data.count
                 try LocalShelf<DeskPreset>.atomic(data, url)

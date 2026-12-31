@@ -36,6 +36,9 @@ extension CompanionSession {
             (.episode, .office, "moon.zzz"),
             (.musicFocus, .office, "music.note.tv"),
             (.moveButton, .office, "rectangle.portrait.and.arrow.right"),
+            (.solutions, .office, "text.magnifyingglass"),
+            (.contextAlerts, .office, "bell.and.waves.left.and.right"),
+            (.carryOver, .office, "suitcase"),
         ]
         let titles: [ToolScope: String] = [.screen: "截图创作", .office: "小青帮手"]
         return ToolScope.allCases.compactMap { scope in
@@ -55,6 +58,9 @@ extension CompanionSession {
         case .timePrice: TimePrice(work)
         case .cameraScan: CameraScan(work)
         case .groupWait: GroupWait(work)
+        case .solutions: Solutions(work)
+        case .contextAlerts: ContextAlerts(work)
+        case .carryOver: CarryOver(work)
         case .episode: EpisodeStop(work)
         case .musicFocus: MusicFocus(work)
         case .moveButton: ButtonShelf(work)
@@ -78,6 +84,7 @@ extension CompanionSession {
         if sessions[m] === instance && instance.activity == nil { sessions[m] = nil }
     }
     func connect() {
+        if let root = work.root { _ = try? CarryArchive(root: root).inspect() }
         for m in PartnerModule.additions {
             app.modules.register(m, state: { [weak self] in self?[m]?.activity }) { [weak self] on in
                 guard let self else { return }
@@ -106,12 +113,17 @@ extension CompanionSession {
         }
     }
     private func resumeSaved(_ m: PartnerModule) {
+        if m == .carryOver, let root = work.root, (try? CarryArchive(root: root).inspect()) != nil { resolve(m) }
+        if m == .contextAlerts, work.defaults?.data(forKey: ContextAlerts.key) != nil {
+            (resolve(m) as? ContextAlerts)?.configure()
+        }
         if m == .timePrice, work.defaults?.data(forKey: TimePrice.key) != nil {
             (resolve(m) as? TimePrice)?.schedule()
         }
     }
     @objc func resumeContext() {
         guard !app.deskGuard.active, !work.rest.sleeping else { return }
+        (sessions[.contextAlerts] as? ContextAlerts)?.configure()
         deliverWaitIfReady()
     }
     private var blocked: Bool { app.deskGuard.active || app.pet.capturing || app.pet.temporarilyHidden }
@@ -134,7 +146,7 @@ extension CompanionSession {
         visibleReminder = module
         let notice = WatchNotice(
             text, image: nil, source: module.title, close: { [weak self] in self?.dismissMessage() })
-        app.pet.companion.present(notice, duration: 12)
+        app.pet.companion.present(notice, duration: module == .contextAlerts ? 26 : 12)
     }
     func dismissNotice(from module: PartnerModule) {
         if visibleReminder == module { dismissMessage() }
@@ -158,7 +170,7 @@ extension CompanionSession {
         sessions.removeAll()
     }
     func menu(_ menu: NSMenu, editor: ShotPanel, source: RegionSource?) {
-        let tools: [PartnerModule] = [.requests, .tutorial, .timePrice]
+        let tools: [PartnerModule] = [.requests, .tutorial, .timePrice, .solutions]
         let available = tools.filter { app.modules.allows($0) }
         if !available.isEmpty { menu.addItem(.separator()) }
         for m in available {

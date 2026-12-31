@@ -50,11 +50,14 @@ final class Capture: NSObject {
         }
     }
 
-    func beginLive(_ tool: RegionTool) {
+    private weak var returnPanel: NSWindow?
+    func beginLive(_ tool: RegionTool, preset: WatchSettings? = nil, hiding panel: NSWindow? = nil) {
         guard live.allowed(tool), !capturing, NSApp.modalWindow == nil else { return }
+        returnPanel = panel
+        panel?.orderOut(nil)
         capturing = true
         activity(true)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in self?.pick(tool) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in self?.pick(tool, preset: preset) }
     }
 
     /// A one-shot consumer uses the same picker and permission path as the editor.
@@ -104,7 +107,7 @@ final class Capture: NSObject {
         activity(true)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in self?.pick(nil, title: label) }
     }
-    private func pick(_ tool: RegionTool?, title: String? = nil) {
+    private func pick(_ tool: RegionTool?, title: String? = nil, preset: WatchSettings? = nil) {
         let hint = tool.map { $0.rawValue + "　拖动框选区域　Esc 取消" } ?? "拖动框选　空格切换窗口截图　Esc 取消"
         picker = RegionPicker(hint: title.map { $0 + "  ·  拖动框选  ·  Esc 取消" } ?? hint, ruler: tool == .ruler) {
             [weak self] choice in
@@ -132,7 +135,7 @@ final class Capture: NSObject {
                             if image != nil { captured() }
                             deliver(image, source)
                         } else if let tool {
-                            live.begin(tool, source: source, editor: nil)
+                            live.begin(tool, source: source, editor: nil, preset: preset)
                         } else if let image {
                             captured()
                             edit(NSBitmapImageRep(cgImage: image), source: source)
@@ -205,6 +208,8 @@ final class Capture: NSObject {
     private func finishCapture() {
         capturing = false
         activity(false)
+        returnPanel?.orderFrontRegardless()
+        returnPanel = nil
         let cancel = handoff
         handoff = nil
         cancel?(nil, nil)

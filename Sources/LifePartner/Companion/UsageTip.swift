@@ -18,12 +18,12 @@ struct UsageTip: View {
     }
 
     static func section(_ module: PartnerModule) -> String? {
-        var url = Bundle.main.url(forResource: "Tools-4.2", withExtension: "md")
+        var url = Bundle.main.url(forResource: "Tools-4.3", withExtension: "md")
         #if DEBUG
             if url == nil {
                 url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
                     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-                    .appendingPathComponent("Docs/Tools-4.2.md")
+                    .appendingPathComponent("Docs/Tools-4.3.md")
             }
         #endif
         guard let url, let guide = try? String(contentsOf: url, encoding: .utf8),

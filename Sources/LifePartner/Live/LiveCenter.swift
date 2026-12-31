@@ -71,7 +71,7 @@ extension ScreenJob {
             menuTitle: { [weak self] in "管理任务（\(self?.count ?? 0)）" })
     }
 
-    func begin(_ tool: RegionTool, source: RegionSource, editor: ShotPanel?) {
+    func begin(_ tool: RegionTool, source: RegionSource, editor: ShotPanel?, preset: WatchSettings? = nil) {
         guard allowed(tool) else {
             explain("模块已停用", "请在模块管理中重新开启相关屏幕功能。")
             return
@@ -91,7 +91,9 @@ extension ScreenJob {
         }
         var watch: WatchSettings?
         if tool == .watch {
-            guard let settings = WatchForm().request(source: source.name, workflows: workflows()) else { return }
+            let form = WatchForm()
+            if let preset { form.restore(preset) }
+            guard let settings = form.request(source: source.name, workflows: workflows()) else { return }
             watch = settings
         }
         let session = LiveSession(source: source, settings: watch)

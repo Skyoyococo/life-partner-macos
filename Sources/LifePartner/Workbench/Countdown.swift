@@ -10,7 +10,7 @@ import SwiftUI
     private var timer: Timer?
     private var target: PlaybackTarget?
     private var routine: Routine?
-    private var firedAction = ""
+    private(set) var firedAction = ""
     private let notice = FloatingNotice()
     @Published var minutes = 15
     @Published var choice = "restore"
